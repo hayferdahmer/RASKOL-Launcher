@@ -4,6 +4,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.OpenApi" />
     <ProjectReference Include="../Raskol.Launcher.Contracts/Raskol.Launcher.Contracts.csproj" />
     <ProjectReference Include="../Raskol.Launcher.Infrastructure/Raskol.Launcher.Infrastructure.csproj" />
   </ItemGroup>
