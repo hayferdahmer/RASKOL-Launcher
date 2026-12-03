@@ -31,8 +31,16 @@ Mods and loaders can execute code with the Windows user's privileges. Signatures
 - Administrative actions require authorization, audit records and stronger confirmation for sensitive operations.
 - WebView2 is an untrusted presentation boundary with a narrow, validated bridge.
 
-## Dependency security
-NuGet audit remains enabled and security warnings are treated as build failures. Do not suppress advisories to obtain a green build. Update to a patched compatible dependency, then verify the resolved transitive graph.
+## Dependency security and CI findings
+NuGet audit remains enabled and security warnings are treated as build failures. The initial CI Restore failure exposed:
+- GHSA-v5pm-xwqc-g5wc in Microsoft.OpenApi 2.0.0. The fixed 2.x line begins at 2.7.5.
+- GHSA-2m69-gcr7-jv3q affecting SQLitePCLRaw.lib.e_sqlite3 versions through 2.1.11.
+
+The remediation pins Microsoft.OpenApi 2.7.5 and SQLitePCLRaw bundle/core 2.1.14, alongside current compatible .NET 10 servicing packages. This is a proposed remediation until CI confirms the resolved dependency graph and full build. Do not suppress advisories to obtain a green build.
+
+Advisories:
+- https://github.com/advisories/GHSA-v5pm-xwqc-g5wc
+- https://github.com/advisories/GHSA-2m69-gcr7-jv3q
 
 ## Current implementation gaps
 Authentication, authorization policies, key management, signed manifests, audit events and rate limiting are not yet implemented. Do not expose this scaffold as a production service until these controls and security tests are complete.
