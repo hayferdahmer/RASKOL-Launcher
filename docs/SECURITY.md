@@ -1,40 +1,38 @@
 # Security Baseline
 
-**Status:** Initial implementation baseline  
+**Status:** Approved security principles; implementation incomplete.  
 **Last updated:** 2026-12-03
 
 ## Identity and authentication
-
 - Microsoft authentication uses OAuth Authorization Code with PKCE through the system browser.
-- The launcher must never collect or store a Microsoft account password.
+- Never collect or store a Microsoft account password.
 - Microsoft, Xbox Live and Minecraft Services tokens have distinct issuers, audiences, lifetimes and refresh/revocation rules.
 - RASKOL ID is a separate platform identity. Microsoft authentication alone does not grant RASKOL permissions.
 - Linking identities requires proof of control and explicit server-side policy checks.
 
 ## Local secrets
-
-- Store refresh/access tokens only in Windows Credential Manager or DPAPI-protected storage according to the secret type and lifecycle.
+- Store refresh/access tokens only in Windows Credential Manager or DPAPI-protected storage according to secret type and lifecycle.
 - SQLite stores secret references and non-secret metadata only.
 - Never write tokens, authorization codes, passwords or private keys to logs, crash reports or analytics.
 
 ## Trust and signing
-
 - Keep the root trust key offline.
 - Separate release, manifest and repository signing roles.
-- Use established update-framework principles (including expiry, rollback/replay protection, key rotation and revocation); do not invent cryptographic protocols.
+- Use established update-framework principles (expiry, rollback/replay protection, key rotation and revocation); do not invent cryptographic protocols.
 - Verify artifact hashes against authenticated metadata before activation. A hash alone does not establish publisher identity.
 
 ## Third-party content
-
 Mods and loaders can execute code with the Windows user's privileges. Signatures and hashes prove integrity/provenance, not benign behavior. Show source and trust information, isolate staging, and require explicit consent for risky imports.
 
 ## Server boundaries
-
 - PostgreSQL is authoritative; Redis data must be recoverable.
 - Apply least privilege to database roles, API credentials and signing identities.
 - Keep secrets out of source control and use environment/secret-provider configuration.
-- Administrative actions require authorization, audit records and, for sensitive operations, stronger confirmation.
+- Administrative actions require authorization, audit records and stronger confirmation for sensitive operations.
+- WebView2 is an untrusted presentation boundary with a narrow, validated bridge.
+
+## Dependency security
+NuGet audit remains enabled and security warnings are treated as build failures. Do not suppress advisories to obtain a green build. Update to a patched compatible dependency, then verify the resolved transitive graph.
 
 ## Current implementation gaps
-
-Authentication, authorization policies, key management, signed manifests, audit events and rate limiting are not yet implemented. Do not expose this initial scaffold as a production service until these controls and security tests are complete.
+Authentication, authorization policies, key management, signed manifests, audit events and rate limiting are not yet implemented. Do not expose this scaffold as a production service until these controls and security tests are complete.
