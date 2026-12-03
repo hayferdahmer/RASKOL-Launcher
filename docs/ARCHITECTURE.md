@@ -1,34 +1,35 @@
-# RASKOL Launcher — Architecture Baseline
+# RASKOL Launcher — основа архитектуры
 
-**Status:** Approved baseline; see the master architecture for the complete target design.  
-**Last updated:** 2026-12-03
+Статус: базовая архитектура утверждена. Полная целевая схема описана в MASTER-ARCHITECTURE.md. Последнее обновление: 2026-12-03.
 
-This document is the concise architecture entry point. The detailed source of truth is split into:
-- [Master Architecture](MASTER-ARCHITECTURE.md)
-- [Architecture Decision Register](ARCHITECTURE-DECISIONS.md)
-- [System Modules and Ownership](SYSTEM-MODULES.md)
-- [API and Realtime Design](API-DESIGN.md)
-- [Database and Persistence Design](DATABASE-DESIGN.md)
-- [Identity and Authentication](IDENTITY-AUTH.md)
-- [Game Manager](GAME-MANAGER.md)
-- [Download and Update Delivery](UPDATE-DELIVERY.md)
-- [Testing and CI/CD](TESTING-CI-CD.md)
-- [AI Working Guide](AI-WORKING-GUIDE.md)
-- [Current Project State](PROJECT-STATE.md)
-- [Implementation Roadmap](ROADMAP.md)
+Этот документ — краткая точка входа. Подробные документы:
+- [Полная архитектура](MASTER-ARCHITECTURE.md)
+- [Реестр архитектурных решений](ARCHITECTURE-DECISIONS.md)
+- [Системные модули и их ответственность](SYSTEM-MODULES.md)
+- [API и обмен событиями](API-DESIGN.md)
+- [Базы данных и хранение](DATABASE-DESIGN.md)
+- [Идентификация и авторизация](IDENTITY-AUTH.md)
+- [Управление игровыми экземплярами](GAME-MANAGER.md)
+- [Загрузка и обновления](UPDATE-DELIVERY.md)
+- [Тестирование и CI/CD](TESTING-CI-CD.md)
+- [Руководство для ИИ](AI-WORKING-GUIDE.md)
+- [Текущее состояние проекта](PROJECT-STATE.md)
+- [План разработки](ROADMAP.md)
 
-## Approved technology decisions
-| Area | Decision |
+## Утверждённый технологический стек
+
+| Область | Решение |
 |---|---|
-| Windows client | C# / .NET 10 LTS |
-| Desktop UI | WPF + MVVM; WebView2 for selected presentation surfaces |
-| Backend | ASP.NET Core / .NET 10 LTS |
-| API | URL-versioned REST + SignalR |
-| Contracts | OpenAPI + JSON Schema + explicit protocol contracts |
-| Server persistence | PostgreSQL authoritative; Redis cache/ephemeral only |
-| Client persistence | SQLite |
-| Secret storage | Windows Credential Manager / DPAPI; SQLite stores references only |
-| Architecture | Modular monolith with enforceable module boundaries |
+| Клиент Windows | C# / .NET 10 LTS |
+| Интерфейс | WPF + MVVM; WebView2 для отдельных экранов |
+| Сервер | ASP.NET Core / .NET 10 LTS |
+| API | REST с версией в URL + SignalR |
+| Контракты | OpenAPI + JSON Schema + явные протокольные контракты |
+| Серверное хранение | PostgreSQL — основное; Redis — только кэш и временные данные |
+| Локальное хранение | SQLite |
+| Секреты | Windows Credential Manager / DPAPI; SQLite хранит только ссылки |
+| Архитектура | Модульный монолит с проверяемыми границами модулей |
 
-## Implementation status
-The initial repository scaffold is a starting point, not a production-ready launcher. Read PROJECT-STATE.md for the verified branch/PR/CI status. Never infer implementation from this target architecture.
+## Состояние реализации
+
+Начальный каркас репозитория не является готовым лаунчером. Фактическое состояние веток, PR и CI указано в PROJECT-STATE.md. Нельзя считать функцию реализованной только потому, что она описана в целевой архитектуре.
