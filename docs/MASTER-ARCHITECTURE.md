@@ -1,100 +1,109 @@
-# RASKOL Launcher — Master Architecture
+# RASKOL Launcher — полная архитектура
 
-**Status:** Approved architectural baseline; implementation incomplete  
-**Last reviewed:** 2026-12-03
+Статус: архитектурная основа утверждена; реализация не завершена. Последняя проверка: 2026-12-03.
 
-## Product definition
-RASKOL Launcher is a Windows-first Minecraft launcher and entry point to the RASKOL ecosystem. It supports ordinary Minecraft use through Microsoft authentication without forcing RASKOL ID; RASKOL online services require the relevant RASKOL identity and permissions. It is both the official RASKOL launcher and a general launcher for independent Minecraft installations and user-created profiles.
+## Назначение продукта
 
-## Approved technology baseline
-| Concern | Approved choice |
-|---|---|
-| Desktop language/runtime | C# / .NET 10 LTS |
-| Desktop UI | WPF + MVVM |
-| Web presentation | WebView2 for selected surfaces only |
-| Backend | ASP.NET Core / .NET 10 LTS |
-| Public API | REST with URL major versioning |
-| Realtime | SignalR |
-| Contracts | OpenAPI + JSON Schema + explicit protocol contracts |
-| Server database | PostgreSQL, authoritative source of truth |
-| Cache/ephemeral coordination | Redis, disposable/rebuildable |
-| Local database | SQLite |
-| Local secret storage | Windows Credential Manager and/or DPAPI; SQLite stores references only |
-| Server architecture | Modular monolith with explicit module contracts |
-| Infrastructure | Hybrid API/database/object storage/CDN, independently scalable where justified |
+RASKOL Launcher — лаунчер Minecraft для Windows и точка входа в экосистему RASKOL. Обычная игра доступна через Microsoft-аутентификацию без обязательного RASKOL ID; онлайн-сервисы RASKOL требуют соответствующую идентичность и права. Лаунчер является официальным лаунчером RASKOL и универсальным менеджером независимых Minecraft-установок и пользовательских профилей.
 
-These are approved baselines, not a claim that every component is implemented.
+## Утверждённый технологический стек
 
-## System context
-**Windows client:** presentation, local profile/instance lifecycle, local downloads, local game process management, local metadata and the secure boundary to Windows secret storage.
+- Клиент: C# / .NET 10 LTS.
+- Интерфейс: WPF + MVVM.
+- Веб-представление: WebView2 только для отдельных экранов.
+- Сервер: ASP.NET Core / .NET 10 LTS.
+- Публичный API: REST с основной версией в URL.
+- События реального времени: SignalR.
+- Контракты: OpenAPI + JSON Schema + явные протокольные контракты.
+- Серверная база: PostgreSQL — авторитетный источник данных.
+- Кэш и временная координация: Redis — данные можно восстановить.
+- Локальная база: SQLite.
+- Локальные секреты: Windows Credential Manager и/или DPAPI; SQLite хранит только ссылки.
+- Архитектура сервера: модульный монолит с явными контрактами модулей.
 
-**RASKOL backend:** RASKOL identity, account links, sessions/devices, permissions, catalog, publishing/moderation, release metadata, compatibility policy, audit events and notifications.
+Это утверждённая основа, а не утверждение, что каждый компонент уже реализован.
 
-**Artifact delivery:** game assets, libraries, modpacks and launcher releases through authenticated manifests and verified origins. External providers are accessed only through permitted official APIs/mechanisms and applicable terms.
+## Границы системы
 
-**Minecraft ecosystem:** Vanilla and client mod loaders are client-side integration targets. Paper server plugins are not client loaders. A Paper server does not by itself require Fabric or NeoForge on the client.
+**Клиент Windows:** интерфейс, локальные профили и экземпляры, загрузки, управление процессом игры, локальные метаданные и защищённая работа с хранилищем секретов Windows.
 
-## Client architecture
-The WPF application uses MVVM. Views must not own business logic, process orchestration, credential handling or direct persistence operations.
+**Сервер RASKOL:** идентичность RASKOL, связи аккаунтов, сессии/устройства, права, каталог, публикация и модерация, метаданные выпусков, политика совместимости, аудит и уведомления.
 
-Logical modules:
-- Shell and navigation
-- Account/session presentation
-- Instance Manager
-- Game Metadata and Loader Adapters
-- Java Runtime Manager
-- Download Engine
-- Update/Recovery Engine
-- Local State and Settings
-- Diagnostics and logging
-- Secure Secret Store adapter
-- Game Process Supervisor
-- WebView2 presentation bridge
+**Доставка артефактов:** игровые assets, библиотеки, сборки модов и релизы лаунчера через доверенные манифесты и проверяемые источники. Внешние поставщики подключаются только разрешёнными официальными способами и с соблюдением условий.
 
-WebView2 is an untrusted presentation boundary. It receives only explicitly exposed, validated capabilities. It must not receive raw tokens, arbitrary filesystem access, unrestricted process launch or unrestricted native bridge methods.
+**Экосистема Minecraft:** Vanilla и клиентские загрузчики модов — цели интеграции клиента. Paper-плагины не являются клиентскими загрузчиками. Наличие Paper-сервера само по себе не требует Fabric или NeoForge у игрока.
 
-## Backend architecture
-Start as a modular monolith. Do not split into microservices until scaling, deployment isolation or team ownership demonstrates a concrete need.
+## Архитектура клиента
 
-Initial bounded modules: Identity; Authentication; Sessions and Devices; Permissions; Catalog; Modpacks; Publishing; Moderation; Launcher Updates; Game Metadata; Notifications; Audit.
+WPF-приложение использует MVVM. Представления не должны содержать бизнес-логику, управление процессами, обработку секретов или прямые операции с хранилищем.
 
-Each module owns its data and exposes application contracts. Other modules must not directly read or mutate its tables. PostgreSQL transactions enforce durable invariants. Redis is for cache, rate limiting, ephemeral coordination and other recoverable data only.
+Логические модули:
+- оболочка и навигация;
+- отображение аккаунтов и сессий;
+- менеджер экземпляров;
+- метаданные игры и адаптеры загрузчиков;
+- менеджер Java Runtime;
+- движок загрузок;
+- движок обновления и восстановления;
+- локальное состояние и настройки;
+- диагностика и журналирование;
+- адаптер защищённого хранилища секретов;
+- контроль процессов игры;
+- мост представления WebView2.
 
-## Dependency direction
-- Domain contains business rules and must not depend on UI, API or infrastructure.
-- Application contains use cases and ports; it may depend on Domain and stable Contracts.
-- Infrastructure implements ports and persistence/provider adapters.
-- API is a composition/transport boundary, not the location for domain rules.
-- Client UI depends on client-facing application abstractions, not infrastructure internals.
-- Cross-module access uses explicit contracts with documented authorization, idempotency, consistency and failure semantics.
+WebView2 считается недоверенной границей. Ему предоставляются только явно разрешённые и проверяемые возможности. Нельзя передавать туда токены, произвольный доступ к файловой системе, неограниченный запуск процессов или широкий native bridge.
 
-## Identity and authorization
-Microsoft identity and RASKOL ID are distinct. Microsoft authentication proves control of a Microsoft account and enables the relevant Minecraft Services flow; it does not automatically grant RASKOL permissions.
+## Архитектура сервера
 
-Use OAuth Authorization Code + PKCE through the system browser. Never collect Microsoft passwords. Treat Microsoft, Xbox Live and Minecraft Services credentials as separate token types with their own audiences, lifetimes and refresh/revocation rules.
+Начинай с модульного монолита. Не выделяй микросервисы, пока масштабирование, изоляция развёртывания или владение командой не докажут необходимость.
 
-Authorization is hybrid RBAC + ABAC. Shared identity does not imply shared permissions across the launcher, catalog and game server. Administrative capabilities are independently scoped.
+Основные модули: Identity; Authentication; Sessions and Devices; Permissions; Catalog; Modpacks; Publishing; Moderation; Launcher Updates; Game Metadata; Notifications; Audit.
 
-## Data ownership
-- PostgreSQL: authoritative durable server state and transactional records.
-- Redis: cache/ephemeral state only; loss must not destroy authoritative business data.
-- SQLite: local non-authoritative launcher state, settings, instance metadata and secret references.
-- Windows secret storage: actual local credential material.
-- Artifact/object storage: immutable artifacts addressed and verified through authenticated metadata.
+Каждый модуль владеет своими данными и предоставляет прикладные контракты. Другие модули не читают и не изменяют его таблицы напрямую. PostgreSQL обеспечивает долговременные инварианты. Redis используется только для кэша, ограничения запросов, временной координации и других восстанавливаемых данных.
 
-## Trust and delivery
-The root trust key remains offline. Signing responsibilities are separated (release, manifest, repository). Use established secure-update framework principles rather than inventing cryptographic protocols. Metadata must support expiry, rollback/replay protection, key rotation and revocation.
+## Направление зависимостей
 
-A SHA-256 hash verifies byte identity against a trusted expected value; it does not establish publisher identity or prove content harmless. Mods and loaders can execute code with the Windows user's privileges.
+- Domain содержит бизнес-правила и не зависит от UI, API или инфраструктуры.
+- Application содержит сценарии использования и интерфейсы портов; зависит от Domain и стабильных Contracts.
+- Infrastructure реализует порты, хранилища и адаптеры поставщиков.
+- API — транспортная граница, а не место для доменных правил.
+- UI клиента зависит от прикладных интерфейсов, а не от внутренних деталей инфраструктуры.
+- Межмодульные сценарии используют контракты с определёнными правами, идемпотентностью, согласованностью и обработкой ошибок.
 
-## Update safety
-Updates are staged separately from active content, validated before activation and applied transactionally where supported. Preserve saves and user-managed configuration. On failure, restore the previous known-good state. Never treat a partially downloaded artifact as installable.
+## Идентификация и права
 
-## Compatibility
-REST major version is explicit in the URL (for example, /api/v1). Client compatibility is a separate server policy and is not inferred from the API route. SignalR event contracts and JSON Schemas are versioned independently and tested for compatibility.
+Microsoft identity и RASKOL ID — разные сущности. Microsoft-аутентификация подтверждает владение Microsoft-аккаунтом и позволяет пройти соответствующий процесс Minecraft Services, но не предоставляет права RASKOL.
 
-## Non-goals for the initial scaffold
-The initial scaffold is not production-ready. It does not imply OAuth, authorization, catalog, signed manifests, migrations, update rollback or full loader integration are complete.
+Используй OAuth Authorization Code + PKCE через системный браузер. Не запрашивай пароль Microsoft. Токены Microsoft, Xbox Live и Minecraft Services имеют разные аудитории, сроки жизни и правила обновления/отзыва.
 
-## Change control
-An architectural change must identify affected decisions and module boundaries, update the decision register and relevant docs, include migration/compatibility and security impact, include automated tests and be delivered in a reviewable PR.
+Авторизация гибридная: RBAC + ABAC. Общая идентичность не означает одинаковые права в лаунчере, каталоге и игровом сервере. Административные полномочия разделяются.
+
+## Владение данными
+
+- PostgreSQL: авторитетное долговременное серверное состояние.
+- Redis: только кэш и временные данные; потеря не должна уничтожать бизнес-данные.
+- SQLite: локальное состояние лаунчера, настройки, метаданные экземпляров и ссылки на секреты.
+- Защищённое хранилище Windows: фактические локальные учётные данные.
+- Объектное хранилище: неизменяемые артефакты, проверяемые через доверенные метаданные.
+
+## Доверие и доставка
+
+Корневой ключ доверия хранится офлайн. Роли подписания разделены: релизы, манифесты, репозиторий. Используй проверенные принципы безопасного обновления, не создавай собственные криптографические протоколы. Метаданные должны поддерживать срок действия, защиту от отката/повтора, ротацию и отзыв ключей.
+
+SHA-256 подтверждает совпадение байтов с доверенным ожидаемым значением, но не доказывает личность издателя и безвредность содержимого. Моды и загрузчики могут исполнять код с правами пользователя Windows.
+
+## Безопасность обновления
+
+Обновления подготавливаются отдельно от активных файлов, проверяются до активации и применяются транзакционно там, где это возможно. Сохранения и пользовательская конфигурация должны оставаться нетронутыми. При ошибке восстанавливается предыдущая рабочая версия. Частично загруженный файл никогда не считается готовым к установке.
+
+## Совместимость
+
+Основная версия REST явно указана в URL, например /api/v1. Совместимость клиента — отдельная серверная политика, её нельзя выводить из версии маршрута API. Контракты событий SignalR и JSON Schema версионируются отдельно и проходят проверки совместимости.
+
+## Что не входит в начальный каркас
+
+Начальный каркас не является готовым продуктом и не означает, что OAuth, авторизация, каталог, подписанные манифесты, миграции, откат обновлений или полная интеграция загрузчиков уже готовы.
+
+## Управление изменениями
+
+Архитектурное изменение должно перечислять затронутые решения и границы модулей, обновлять реестр решений и соответствующие документы, включать анализ миграции/совместимости и безопасности, автоматические тесты и отдельный проверяемый PR.
