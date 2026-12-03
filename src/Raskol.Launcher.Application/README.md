@@ -1,4 +1,5 @@
-# Application
+# Слой Application
 
-Use cases and application-level orchestration belong here. Depend on domain abstractions,
-not on ASP.NET Core, EF Core, Redis, or concrete infrastructure adapters.
+Здесь размещаются сценарии использования и координация прикладного уровня.
+
+Код этого слоя зависит от доменных абстракций, но не должен зависеть от ASP.NET Core, EF Core, Redis или конкретных инфраструктурных адаптеров.
