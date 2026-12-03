@@ -1,30 +1,30 @@
-# API and Module Contract Rules
+# Правила контрактов API и модулей
 
-**Status:** Approved baseline; contracts are implemented incrementally.
+Статус: базовые правила утверждены; контракты внедряются постепенно.
 
 ## REST
-- All public REST routes include an explicit major version prefix, such as /api/v1.
-- OpenAPI is the source artifact for HTTP endpoint documentation and reviewed client generation.
-- Breaking changes require a new major API route or a documented compatibility transition.
-- Client compatibility is checked independently from route versioning.
-- Transport DTOs are separate from persistence/domain entities.
+- Все публичные REST-маршруты содержат явный префикс основной версии, например /api/v1.
+- OpenAPI — исходный документ описания HTTP API и проверяемой генерации клиентов.
+- Несовместимые изменения требуют новой основной версии API либо документированного переходного периода.
+- Совместимость клиента проверяется отдельно от версии маршрута.
+- DTO транспорта отделены от сущностей хранения и доменной модели.
 
 ## SignalR
-- Hub event names and payloads are versioned contracts, not informal implementation details.
-- Every event payload has a documented schema and compatibility policy.
-- Events exposing account, device, publishing or moderation data require authenticated and authorized connections.
-- Reconnection is not proof that no events were missed; important state must be recoverable through REST snapshots.
-- Event IDs/sequence values are used where consumers require deduplication or ordering.
+- Имена событий Hub и их payload — версионируемые контракты, а не неформальные детали реализации.
+- Для каждого payload документируются схема и политика совместимости.
+- События с данными аккаунтов, устройств, публикаций и модерации требуют аутентифицированного и авторизованного соединения.
+- Переподключение не доказывает, что события не были потеряны. Важное состояние должно восстанавливаться через REST.
+- ID/номера последовательности используются, когда потребителю нужны порядок или удаление дубликатов.
 
 ## JSON Schema
-- JSON Schema validates externally supplied manifests and structured import metadata.
-- Schemas are versioned and tested against valid and invalid fixtures.
-- Unknown critical fields and unsupported schema versions fail closed.
+- JSON Schema проверяет внешние манифесты и метаданные импорта.
+- Схемы версионируются и тестируются на корректных и некорректных примерах.
+- Неизвестные критические поля и неподдерживаемые версии схемы приводят к безопасному отказу.
 
-## Internal modules
-- Modules communicate through explicit application contracts.
-- A module must not query or mutate another module's tables directly.
-- Shared contracts are reviewed for ownership, authorization, idempotency, consistency and failure semantics.
+## Внутренние модули
+- Модули взаимодействуют через явные контракты приложения.
+- Модуль не должен напрямую читать или изменять таблицы другого модуля.
+- Общие контракты проверяются на владение, авторизацию, идемпотентность, согласованность и поведение при сбоях.
 
-## Related specifications
-See API-DESIGN.md, SYSTEM-MODULES.md and MASTER-ARCHITECTURE.md. The approved technology and versioning choices are recorded in ARCHITECTURE-DECISIONS.md.
+## Связанные документы
+См. API-DESIGN.md, SYSTEM-MODULES.md и MASTER-ARCHITECTURE.md. Утверждённые технологические решения и правила версионирования записаны в ARCHITECTURE-DECISIONS.md.

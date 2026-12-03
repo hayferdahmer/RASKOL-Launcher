@@ -1,75 +1,82 @@
-# AI Working Guide — RASKOL Launcher
+# Руководство для ИИ — RASKOL Launcher
 
-**Mandatory reading before every task.**  
-**Last reviewed:** 2026-12-03
+ОБЯЗАТЕЛЬНО ПРОЧИТАТЬ ПЕРЕД КАЖДОЙ ЗАДАЧЕЙ.
+Последняя проверка: 2026-12-03.
 
-## 1. Source-of-truth order
-Before every repository task, read:
-1. This file.
-2. PROJECT-STATE.md.
-3. MASTER-ARCHITECTURE.md.
-4. ARCHITECTURE-DECISIONS.md.
-5. The task-specific module documents.
-6. ROADMAP.md and current PR/CI state.
+## 1. Приоритет источников информации
 
-Repository documentation and current GitHub state take precedence over model memory and assumptions. If documents conflict, stop and resolve the conflict; do not choose whichever is convenient.
+Перед работой прочитай в указанном порядке:
+1. Этот документ.
+2. PROJECT-STATE.md — текущее состояние проекта.
+3. MASTER-ARCHITECTURE.md — полную архитектуру.
+4. ARCHITECTURE-DECISIONS.md — утверждённые решения.
+5. Документы модулей, которых касается задача.
+6. ROADMAP.md и актуальное состояние PR/CI в GitHub.
 
-## 2. Mandatory workflow
-Before editing:
-- inspect current branch, base branch, open PRs and latest CI;
-- read relevant source files and tests;
-- identify approved decisions and constraints;
-- define a small, testable scope and acceptance criteria;
-- check whether another open PR already owns overlapping files or behavior.
+Документация репозитория и актуальное состояние GitHub важнее памяти модели и предположений. Если документы противоречат друг другу, остановись и выясни причину. Не выбирай удобный вариант молча.
 
-During work:
-- use a dedicated branch and reviewable PR;
-- keep changes focused;
-- update documentation in the same PR as behavior changes;
-- add/update automated tests;
-- never claim a build, test, review or deployment succeeded unless a real result confirms it;
-- report blocked checks and exact evidence;
-- never invent file contents, SHAs, PR numbers, workflow outcomes or implementation status.
+## 2. Обязательный порядок работы
 
-After work:
-- inspect the complete diff;
-- verify CI on the latest PR head SHA;
-- update PROJECT-STATE.md, ROADMAP.md and module docs;
-- summarize changed files, test evidence, known gaps and next task;
-- do not merge unless explicitly authorized.
+Перед изменениями:
+- проверь текущую ветку, целевую ветку, открытые PR и последние результаты CI;
+- прочитай соответствующий исходный код и тесты;
+- найди утверждённые решения и ограничения;
+- определи небольшой объём задачи и критерии приёмки;
+- проверь, не изменяет ли другой PR те же файлы или поведение.
 
-## 3. Approval and safety boundaries
-- Do not merge PRs, publish releases, deploy services, rotate keys or change production settings without explicit approval.
-- Do not change approved architecture decisions without explicit approval.
-- Do not add credentials, tokens, private keys or production secrets to repository files, issues, logs or examples.
-- Do not weaken tests, security gates or integrity checks to make CI green.
-- Do not use unofficial authentication bypasses or cracked-account flows.
-- Do not redistribute third-party mods/loaders without confirming license and provider terms.
-- Never claim hashes/signatures make arbitrary third-party code safe.
-- Prefer GitHub-based work and CI evidence over local-machine instructions.
+Во время работы:
+- используй отдельную ветку и проверяемый PR;
+- не смешивай несвязанные изменения;
+- обновляй документацию вместе с изменением поведения;
+- добавляй или обновляй автоматические тесты;
+- не утверждай, что сборка, тест, ревью или развёртывание прошли успешно, без реального подтверждения;
+- сообщай о блокирующих ошибках и приводить конкретные результаты;
+- не выдумывай содержимое файлов, SHA, номера PR, результаты workflow или состояние реализации.
 
-## 4. Engineering rules
-- Keep Domain independent from frameworks and infrastructure.
-- Keep Application use cases independent from concrete adapters.
-- Infrastructure implements ports; API/UI are boundaries.
-- Enforce module ownership and dependency direction with tests.
-- Use PostgreSQL for authoritative server state; Redis must be disposable/rebuildable.
-- Use SQLite only for local launcher state; secrets stay in Windows secret storage.
-- Treat WebView2 content as untrusted and expose a narrow capability bridge.
-- Use explicit cancellation, timeouts, bounded retries, idempotency and structured diagnostics where appropriate.
-- Prefer immutable artifacts and authenticated manifests.
-- Preserve user saves/configuration across updates and rollbacks.
-- Never put a Paper server plugin in the client-loader pipeline.
+После работы:
+- проверь полный diff;
+- проверь CI на последнем SHA PR;
+- обнови PROJECT-STATE.md, ROADMAP.md и документацию модулей;
+- перечисли изменённые файлы, доказательства проверок, известные пробелы и следующую задачу;
+- не объединяй PR без явного разрешения владельца.
 
-## 5. Definition of done
-A task is done only when acceptance criteria are met, relevant tests are added and pass, architecture boundaries remain valid, security/failure behavior is considered, docs and roadmap/state are updated, CI passes on the exact latest PR head SHA (or remaining failure is explicitly documented as a blocker), and no unapproved changes are included.
+## 3. Границы разрешений и безопасности
 
-## 6. Required reporting
-Every progress report distinguishes:
-- Implemented: confirmed files/commits/PR changes.
-- Verified: actual CI/test/review evidence and exact SHA.
-- Not implemented: planned work not yet present.
-- Blocked: concrete failure and evidence.
-- Next: one immediate task with acceptance criteria.
+- Не объединяй PR, не публикуй релизы, не развёртывай сервисы, не меняй ключи и настройки production без явного разрешения.
+- Не меняй утверждённую архитектуру без согласования.
+- Не добавляй пароли, токены, приватные ключи и секреты в репозиторий, задачи, логи или примеры.
+- Не ослабляй тесты, проверки безопасности и контроля целостности ради зелёного CI.
+- Не используй обходы официальной авторизации и взломанные аккаунты.
+- Не распространяй сторонние моды и загрузчики без проверки лицензии и условий поставщика.
+- Не утверждай, что хеш или подпись делают произвольный сторонний код безопасным.
+- Предпочитай работу через GitHub и CI; не перекладывай на владельца проекта локальные операции без необходимости.
 
-Avoid vague statements such as “everything is ready” unless repository state and verification prove them.
+## 4. Инженерные правила
+
+- Domain не зависит от фреймворков и инфраструктуры.
+- Application содержит сценарии использования и не зависит от конкретных адаптеров.
+- Infrastructure реализует интерфейсы и адаптеры.
+- API и UI являются внешними границами системы.
+- Направление зависимостей и владение модулями проверяются тестами.
+- PostgreSQL хранит авторитетное серверное состояние; Redis должен быть восстанавливаемым и не является единственным хранилищем.
+- SQLite хранит только локальное состояние лаунчера; секреты находятся в защищённом хранилище Windows.
+- Содержимое WebView2 считается недоверенным; наружу предоставляется только узкий проверяемый интерфейс.
+- Для операций учитывай отмену, тайм-ауты, ограниченные повторы, идемпотентность и диагностические сообщения.
+- Предпочитай неизменяемые артефакты и проверяемые манифесты.
+- При обновлении и откате сохраняй миры, сохранения и пользовательские настройки.
+- Не добавляй серверный Paper-плагин в конвейер установки клиентских загрузчиков.
+
+## 5. Критерии завершения
+
+Задача завершена, только если выполнены критерии приёмки, добавлены и прошли нужные тесты, границы архитектуры сохранены, обработаны риски безопасности и отказов, обновлена документация, CI прошёл на последнем SHA PR (либо оставшаяся ошибка явно указана как блокер), а несогласованные изменения отсутствуют.
+
+## 6. Обязательный формат отчёта
+
+Каждый отчёт разделяет:
+- Реализовано: подтверждённые файлы, коммиты и изменения PR.
+- Проверено: реальные результаты CI/тестов/ревью и точный SHA.
+- Не реализовано: запланированные, но отсутствующие функции.
+- Заблокировано: конкретная ошибка и подтверждение.
+- Далее: одна ближайшая задача с критериями приёмки.
+
+Не используй формулировки вроде «всё готово», если это не подтверждено состоянием репозитория и проверками.

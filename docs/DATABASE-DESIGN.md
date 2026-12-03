@@ -1,41 +1,46 @@
-# Database and Persistence Design
+# Проектирование баз данных и хранения
 
-**Status:** Approved storage choices; schemas and migrations are future implementation work.
+Статус: выбор хранилищ утверждён; схемы и миграции предстоит реализовать.
 
-## PostgreSQL — authoritative server store
-PostgreSQL owns durable RASKOL platform state and transactional invariants, including identity, account links, sessions/devices, permissions, catalog, publishing/moderation, release metadata and audit records.
+## PostgreSQL — основное серверное хранилище
 
-Rules:
-- Each module owns its schema/tables and migration history.
-- Cross-module table access is prohibited; use module contracts.
-- Enforce uniqueness, foreign keys, check constraints and transactional invariants in the database where appropriate.
-- Use explicit transaction boundaries and concurrency handling.
-- Store timestamps consistently as UTC instants; keep user-facing timezone as presentation data.
-- Never store provider access/refresh tokens in plaintext.
-- Use least-privilege database roles and separate migration credentials from runtime credentials.
-- Backups, restore drills, retention and migration rollback strategy are required before production.
+PostgreSQL хранит долговременные данные платформы RASKOL и обеспечивает транзакционные гарантии: идентификацию, связи аккаунтов, сессии и устройства, права, каталог, публикации, модерацию, метаданные выпусков и аудит.
 
-## Redis — disposable supporting store
-Permitted uses include cache, rate limiting, short-lived coordination, ephemeral locks and transient task state where loss is recoverable.
+Правила:
+- Каждый модуль владеет своей схемой/таблицами и историей миграций.
+- Прямой доступ одного модуля к таблицам другого запрещён; используй контракты модулей.
+- Где уместно, обеспечивай уникальность, внешние ключи, CHECK-ограничения и инварианты на уровне БД.
+- Явно определяй границы транзакций и обработку конкурирующих изменений.
+- Храни временные отметки как UTC; часовой пояс пользователя используй только для отображения.
+- Не храни токены доступа и обновления сторонних провайдеров в открытом виде.
+- Используй минимальные права БД; учётные данные миграций отделяй от учётных данных приложения.
+- До production обязательны резервные копии, проверка восстановления, сроки хранения и стратегия отката миграций.
 
-Rules:
-- Redis is not authoritative for accounts, permissions, publishing ownership or audit history.
-- Define TTL, eviction, invalidation and failure behavior for each key family.
-- Cache misses and Redis outage must degrade safely to PostgreSQL or controlled service unavailability.
-- Never assume cache contents are durable.
+## Redis — временное вспомогательное хранилище
 
-## SQLite — local client store
-SQLite stores local settings, instance metadata, launcher state, download bookkeeping and references to secrets.
+Допустимые задачи: кэш, ограничение частоты запросов, краткосрочная координация, временные блокировки и состояние задач, потеря которого может быть восстановлена.
 
-Rules:
-- Do not store plaintext OAuth tokens, passwords, private keys or recovery secrets.
-- Define schema versioning and migrations.
-- Use transactions for local state transitions.
-- Enable integrity checks and safe backup behavior.
-- Handle concurrent launcher processes explicitly; do not assume one process unless enforced.
+Правила:
+- Redis не является основным хранилищем аккаунтов, прав, владения публикациями или истории аудита.
+- Для каждой группы ключей определи TTL, вытеснение, инвалидацию и поведение при сбое.
+- При отсутствии кэша или недоступности Redis система должна безопасно перейти на PostgreSQL либо контролируемо сообщить о недоступности.
+- Не считай содержимое Redis долговременным.
 
-## Windows secret storage
-Use Windows Credential Manager and/or DPAPI-backed storage according to secret type and lifecycle. SQLite stores opaque references and metadata only. Secret access is isolated behind a narrow adapter and secrets are redacted from diagnostics.
+## SQLite — локальная база клиента
 
-## Artifact storage
-Large immutable artifacts belong in object/artifact storage and CDN, not PostgreSQL rows or Redis. Authenticated manifests bind artifact identity, version, size, hash, publisher/signing metadata and permitted mirrors.
+SQLite хранит локальные настройки, метаданные экземпляров, состояние лаунчера, сведения о загрузках и ссылки на секреты.
+
+Правила:
+- Не храни открытые OAuth-токены, пароли, приватные ключи и секреты восстановления.
+- Определи версионирование схемы и миграции.
+- Используй транзакции для локальных переходов состояния.
+- Включи проверки целостности и безопасное резервное копирование.
+- Явно обработай одновременную работу нескольких процессов лаунчера.
+
+## Хранение секретов Windows
+
+Используй Windows Credential Manager и/или хранилище на базе DPAPI в зависимости от типа секрета и его жизненного цикла. SQLite хранит только непрозрачные ссылки и метаданные. Доступ к секретам изолируется за узким адаптером; секреты скрываются из диагностических данных.
+
+## Хранение артефактов
+
+Большие неизменяемые файлы размещаются в объектном хранилище и CDN, а не в строках PostgreSQL или Redis. Доверенные метаданные связывают идентификатор, версию, размер, хеш, издателя, подпись и разрешённые зеркала.

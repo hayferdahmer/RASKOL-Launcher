@@ -1,4 +1,3 @@
-# Domain
+# Слой Domain
 
-Pure domain model. This project must not depend on ASP.NET Core, database providers,
-UI frameworks, network clients, or infrastructure implementations.
+Чистая доменная модель и бизнес-правила. Этот проект не должен зависеть от ASP.NET Core, провайдеров баз данных, UI-фреймворков, сетевых клиентов или конкретных инфраструктурных реализаций.

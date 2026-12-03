@@ -1,33 +1,38 @@
-# Identity, Authentication, Sessions and Devices
+# Идентификация, аутентификация, сессии и устройства
 
-**Status:** Approved policy baseline; implementation pending.
+Статус: базовая политика утверждена; реализация предстоит.
 
-## Identity separation
-- Microsoft account identity authenticates the Microsoft/Xbox/Minecraft account flow.
-- Minecraft Services entitlement/profile data is distinct from RASKOL platform identity.
-- RASKOL ID identifies a user in the RASKOL ecosystem.
-- Microsoft authentication alone does not grant RASKOL roles or permissions.
-- Ordinary Minecraft launcher use does not require RASKOL ID unless a RASKOL service/profile explicitly requires it.
+## Разделение идентичностей
+- Microsoft Account используется для входа в Microsoft/Xbox/Minecraft.
+- Данные профиля и лицензии Minecraft Services отличаются от идентичности RASKOL.
+- RASKOL ID идентифицирует пользователя в экосистеме RASKOL.
+- Вход через Microsoft сам по себе не предоставляет роли и права RASKOL.
+- Для обычной игры через лаунчер RASKOL ID не обязателен, если конкретный сервис или профиль RASKOL его не требует.
 
-## Microsoft authentication
-Use OAuth 2.0 Authorization Code with PKCE through the system browser. The launcher must not collect Microsoft passwords or embed a password form. Validate state, redirect handling and issuer/audience expectations.
+## Аутентификация Microsoft
 
-Treat Microsoft identity, Xbox Live and Minecraft Services tokens as distinct credentials with separate issuer/audience, exchange sequence, expiry/refresh rules, revocation semantics, storage references and logging redaction.
+Используй OAuth 2.0 Authorization Code + PKCE через системный браузер. Лаунчер не должен запрашивать пароль Microsoft и не должен содержать форму ввода пароля. Проверяй state, обработку перенаправления, ожидаемого издателя и аудиторию токена.
 
-Do not assume one generic refresh algorithm applies to all tokens. When a provider rejects refresh or a credential expires/revokes, require a fresh authorization flow.
+Токены Microsoft, Xbox Live и Minecraft Services — разные учётные данные: у них разные issuer/audience, последовательности обмена, сроки действия, правила обновления и отзыва, ссылки на хранилище и правила сокрытия в логах.
 
-## Account management and linking
-The launcher supports multiple Microsoft accounts and user selection. This does not imply that multiple RASKOL IDs or arbitrary many-to-one identity links are permitted.
+Не применяй один общий алгоритм обновления ко всем токенам. Если провайдер отклонил обновление или отозвал учётные данные, потребуется новый вход.
 
-Linking/unlinking must prove control of both identities, require explicit user intent, enforce server-side uniqueness and policy, protect against CSRF/session swapping/account takeover, produce audit events and provide safe conflict handling.
+## Управление аккаунтами и привязка
 
-## RASKOL sessions and devices
-The platform requires device/session inventory, last activity, remote revocation, revoke-all capability and audit history. Deleting a local token is not equivalent to server-side revocation.
+Лаунчер поддерживает несколько Microsoft-аккаунтов и выбор активного аккаунта. Это не означает, что разрешено несколько RASKOL ID или произвольное объединение многих идентичностей.
 
-Use provider-appropriate refresh lifecycle. Session rotation, replay detection, device risk signals and reauthentication for sensitive actions must be specified during implementation.
+Связывание и отвязывание аккаунтов требует подтверждения контроля обеих сторон, явного действия пользователя, серверной проверки уникальности и политик, защиты от CSRF/подмены сессии/захвата аккаунта, аудита и безопасной обработки конфликтов.
 
-## Offline mode
-Offline mode is limited to previously installed/local gameplay subject to local policy. It does not authorize new account links, RASKOL online services or fabricated Microsoft credentials. Never bypass official authentication or manufacture tokens.
+## Сессии и устройства RASKOL
 
-## Authorization
-Use RBAC + ABAC. Roles are scoped to subsystems; a catalog moderator does not become a server moderator, and a server administrator cannot sign launcher releases by virtue of that role alone. Enforce least privilege on every API and SignalR subscription.
+Платформа должна поддерживать список устройств и сессий, время последней активности, удалённый отзыв, отзыв всех сессий и историю аудита. Удаление локального токена не равно отзыву сессии на сервере.
+
+При реализации необходимо определить ротацию сессий, обнаружение повторного использования токена, сигналы риска устройства и повторную аутентификацию для чувствительных операций.
+
+## Офлайн-режим
+
+Офлайн-режим ограничен ранее установленной локальной игрой и локальной политикой. Он не разрешает новые привязки аккаунтов и доступ к онлайн-сервисам RASKOL, не создаёт поддельные Microsoft-учётные данные и не обходит официальную авторизацию.
+
+## Авторизация
+
+Используй RBAC + ABAC. Роли ограничены подсистемами: модератор каталога не становится модератором игрового сервера, а администратор сервера не получает право подписывать релизы лаунчера. Проверяй минимально необходимые права для каждого API и подписки SignalR.

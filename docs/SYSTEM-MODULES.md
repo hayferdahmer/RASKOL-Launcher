@@ -1,44 +1,49 @@
-# System Modules and Ownership
+# Системные модули и зоны ответственности
 
-**Status:** Target module map; many modules are not implemented yet.
+Статус: целевая карта модулей; многие модули пока не реализованы.
 
-## Windows client modules
-| Module | Owns | Must not own |
+## Модули клиента Windows
+
+| Модуль | За что отвечает | Чего не должен делать |
 |---|---|---|
-| Shell/UI | Navigation, views, view models, presentation state | Game rules, tokens, raw persistence |
-| Client Application/Core | Use cases, orchestration, client-facing ports | WPF controls, SQL details |
-| Accounts | Account selection and account lifecycle orchestration | Microsoft password collection |
-| Secret Store | Windows-protected secret read/write/delete | UI state or account policy |
-| Instance Manager | Instance metadata, lifecycle and per-instance layout | Authoritative catalog permissions |
-| Game Metadata | Minecraft version and loader compatibility metadata | Artifact trust root |
-| Java Runtime Manager | Runtime discovery, selection and verification | Arbitrary system-wide mutation |
-| Loader Adapters | Loader-specific installation metadata and steps | Cross-instance shared-state mutation |
-| Download Engine | Queue, retry, resume, hash verification and staging | Trust decisions without authenticated metadata |
-| Update/Recovery | Transaction plans, activation and rollback | User save/config overwrite |
-| Process Supervisor | Launch arguments, process lifecycle and exit diagnostics | Secret exposure in command lines/logs |
-| Diagnostics | Redacted logs, support bundles and health state | Secret/token capture |
+| Shell/UI | Навигация, экраны, ViewModel, состояние интерфейса | Хранить бизнес-правила, токены и напрямую работать с БД |
+| Client Application/Core | Сценарии использования и координация | Зависеть от элементов WPF, SQL и конкретной инфраструктуры |
+| Accounts | Выбор аккаунта и управление его жизненным циклом | Запрашивать пароль Microsoft |
+| Secret Store | Чтение/запись/удаление защищённых секретов Windows | Управлять интерфейсом и политиками аккаунтов |
+| Instance Manager | Метаданные, жизненный цикл и структура экземпляра | Владеть серверными правами каталога |
+| Game Metadata | Версии Minecraft и совместимость загрузчиков | Владеть корнем доверия артефактов |
+| Java Runtime Manager | Поиск, выбор и проверка Java | Произвольно менять системную среду |
+| Loader Adapters | Метаданные и шаги установки конкретных загрузчиков | Менять общее состояние других экземпляров |
+| Download Engine | Очередь, повторы, возобновление, хеши и подготовка файлов | Принимать решение о доверии без аутентифицированных метаданных |
+| Update/Recovery | План обновления, активация и откат | Перезаписывать сохранения и конфигурацию пользователя |
+| Process Supervisor | Аргументы запуска, процесс и диагностика завершения | Раскрывать секреты в аргументах и логах |
+| Diagnostics | Скрытые от секретов логи, отчёты поддержки и состояние | Собирать токены и секреты |
 
-## Backend modules
-| Module | Responsibility |
+## Серверные модули
+
+| Модуль | Ответственность |
 |---|---|
-| Identity | RASKOL user identity and identity lifecycle |
-| Authentication | Provider authentication orchestration and credential metadata |
-| Sessions & Devices | Server-side sessions, device records and revocation |
-| Permissions | RBAC roles, ABAC policies and scoped grants |
-| Catalog | Discoverable official/user-published content metadata |
-| Modpacks | Pack versions, dependencies and compatibility metadata |
-| Publishing | Submission workflow and publisher ownership |
-| Moderation | Review decisions, policy enforcement and appeal/audit trail |
-| Launcher Updates | Client release channels, compatibility and update metadata |
-| Game Metadata | Supported Minecraft versions/loaders/runtime metadata |
-| Notifications | User-facing and realtime notification state |
-| Audit | Security/admin event records and actor/action context |
+| Identity | Идентичность пользователя RASKOL и её жизненный цикл |
+| Authentication | Взаимодействие с провайдерами аутентификации |
+| Sessions & Devices | Серверные сессии, устройства и отзыв доступа |
+| Permissions | Роли RBAC, политики ABAC и область прав |
+| Catalog | Метаданные доступного официального и пользовательского контента |
+| Modpacks | Версии сборок, зависимости и совместимость |
+| Publishing | Отправка материалов и владение публикациями |
+| Moderation | Проверки, применение правил, апелляции и аудит |
+| Launcher Updates | Каналы выпуска, совместимость и метаданные обновлений |
+| Game Metadata | Поддерживаемые версии Minecraft, загрузчиков и Java |
+| Notifications | Уведомления пользователя и события реального времени |
+| Audit | Записи действий безопасности и администрирования |
 
-## Shared infrastructure
-PostgreSQL persistence/migrations; Redis cache/rate limiting/ephemeral coordination; artifact/object storage; CDN and verified mirror adapters; observability; vetted cryptographic metadata verification.
+## Общая инфраструктура
 
-## Cross-module contract requirements
-Every contract defines owner and consumers, request/response or event schema/version, authorization and actor context, idempotency/retry behavior, transaction/consistency guarantees, timeout/cancellation/failure semantics, and audit/privacy classification.
+Хранение PostgreSQL и миграции; Redis для кэша, ограничений запросов и временной координации; объектное хранилище артефактов; CDN и адаптеры проверяемых зеркал; наблюдаемость; проверка криптографических метаданных.
 
-## Dependency restrictions
-No module may access another module's database tables directly. Cross-module workflows use contracts or explicitly designed domain events. Avoid synchronous circular module dependencies. Use outbox/inbox when durable cross-module event delivery is required.
+## Требования к межмодульным контрактам
+
+Каждый контракт определяет владельца и потребителей, схему/версию запроса, ответа или события, права и контекст субъекта, поведение повторов и идемпотентность, гарантии транзакций и согласованности, тайм-ауты/отмену/ошибки, а также классификацию аудита и приватности.
+
+## Ограничения зависимостей
+
+Модуль не обращается напрямую к таблицам другого модуля. Межмодульные сценарии используют контракты или специально спроектированные доменные события. Избегай циклических синхронных зависимостей. Для надёжной доставки событий при необходимости применяй outbox/inbox.

@@ -1,35 +1,39 @@
-# Backend API and Realtime Design
+# Серверный API и обмен событиями
 
-**Status:** Approved protocol baseline; endpoint catalog is implemented incrementally.
+Статус: базовые протокольные решения утверждены; перечень конечных точек будет реализовываться постепенно.
 
-## REST conventions
-- Base path: /api/v1.
-- JSON request/response payloads use explicit DTOs; do not expose EF entities.
-- Use standard HTTP semantics and consistent problem-details error responses.
-- Validate input at the boundary and enforce authorization in application/domain policy paths, not only in UI.
-- Mutating operations define idempotency behavior where clients may retry.
-- Pagination, sorting and filtering have bounded limits.
-- Do not leak internal exception details, tokens, secrets or private infrastructure data.
+## Правила REST
+- Базовый путь API: /api/v1.
+- Запросы и ответы используют явные DTO. Не возвращай наружу EF-сущности.
+- Соблюдай семантику HTTP и единый формат ошибок Problem Details.
+- Проверяй входные данные на границе API, а права — в сценариях приложения и доменных политиках, а не только в интерфейсе.
+- Для изменяющих операций определяй идемпотентность, если клиент может повторить запрос.
+- Ограничивай размер страниц, сортировку и фильтрацию.
+- Не раскрывай внутренние исключения, токены, секреты и сведения о закрытой инфраструктуре.
 
-## API version and client compatibility
-The major API version is part of the URL. Client compatibility is a separate capability/policy endpoint and response contract. It should communicate supported client range, minimum required version, recommended version, release channel and whether an update is mandatory. The server must not infer API compatibility from a launcher marketing version.
+## Версия API и совместимость клиента
+
+Основная версия API указывается в URL. Совместимость клиента — отдельная серверная политика и отдельный контракт. Она должна сообщать поддерживаемый диапазон версий клиента, минимально необходимую и рекомендуемую версии, канал выпуска и обязательность обновления. Нельзя определять совместимость API по маркетинговому номеру лаунчера.
 
 ## SignalR
-Use SignalR for realtime notifications, task progress and state-change hints. REST remains the recovery/snapshot mechanism. Reconnection does not guarantee delivery of every event.
 
-Hub requirements:
-- authenticate connections;
-- authorize subscriptions and group membership server-side;
-- validate payload sizes and rate limits;
-- avoid sending secrets or unnecessary personal data;
-- define event names, payload schemas and compatibility policy;
-- include event IDs or sequence/version information where consumers need deduplication/order;
-- reconnect clients by fetching authoritative state through REST.
+SignalR используется для уведомлений, прогресса задач и сигналов об изменении состояния. REST остаётся способом получить актуальный снимок состояния. Переподключение не гарантирует доставку каждого пропущенного события.
 
-## OpenAPI and JSON Schema
-Publish OpenAPI for REST endpoints. Version JSON Schemas for external manifests and structured imports. Keep SignalR event schemas in the protocol contract catalog. Validate schemas with positive and negative fixtures. Generated clients must be reproducible and reviewed.
+Требования к Hub:
+- аутентифицировать соединения;
+- проверять права на подписки и группы на сервере;
+- ограничивать размер сообщений и частоту запросов;
+- не передавать секреты и лишние персональные данные;
+- версионировать имена событий, схемы данных и правила совместимости;
+- использовать ID или номера последовательности там, где нужна дедупликация или порядок;
+- после переподключения восстанавливать авторитетное состояние через REST.
 
-## Planned endpoint groups
-System health/readiness; client compatibility and release channels; authentication/session/device lifecycle; account linking; permissions/capabilities; catalog and pack discovery; publishing/moderation; game/loader metadata; notifications and audit-safe user activity.
+## OpenAPI и JSON Schema
 
-These are planned groups, not claims that endpoints already exist.
+Публикуй OpenAPI для REST. Версионируй JSON Schema для внешних манифестов и структурированного импорта. Схемы событий SignalR хранятся в каталоге протокольных контрактов. Проверяй допустимые и недопустимые примеры. Генерация клиентов должна быть воспроизводимой и проходить ревью.
+
+## Планируемые группы API
+
+Состояние системы; совместимость клиента и каналы выпуска; аутентификация, сессии и устройства; привязка аккаунтов; права; каталог и поиск сборок; публикация и модерация; метаданные игры и загрузчиков; уведомления и аудит действий.
+
+Это планируемые группы, а не утверждение, что все конечные точки уже существуют.

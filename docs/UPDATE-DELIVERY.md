@@ -1,38 +1,45 @@
-# Download, Artifact Trust and Transactional Updates
+# Загрузка, доверие к артефактам и безопасные обновления
 
-**Status:** Target security design; implementation pending.
+Статус: целевая схема безопасности; реализация предстоит.
 
-## Artifact sources
-Use a unified provider abstraction for RASKOL artifact/catalog repository, RASKOL CDN and verified mirrors, permitted Modrinth/CurseForge integrations, manual user imports and future providers behind adapters.
+## Источники артефактов
 
-Use official APIs and supported mechanisms. Confirm API access, rate limits, attribution, licensing and redistribution rights before implementing a provider. Do not mirror or repackage third-party artifacts without permission.
+Используй единый интерфейс источников: репозиторий/каталог RASKOL, CDN RASKOL и проверяемые зеркала, разрешённые интеграции Modrinth/CurseForge, ручной импорт пользователя и будущие поставщики через адаптеры.
 
-## Authenticated metadata
-Artifact metadata binds at minimum artifact identifier/version, byte size and cryptographic hash, source/publisher provenance, target Minecraft/loader/runtime constraints, manifest/schema version, signing key identity, metadata expiry and allowed mirrors/source policy.
+Используй официальные API и поддерживаемые способы доступа. До реализации проверь доступ, ограничения запросов, атрибуцию, лицензии и права на распространение. Не зеркаль и не перепаковывай сторонние файлы без разрешения.
 
-A hash is meaningful only when the expected hash comes from trusted authenticated metadata. Fail closed if trusted metadata is unavailable or verification fails.
+## Аутентифицированные метаданные
 
-## Download engine
-Required behavior: bounded concurrency and queue priorities; retry with bounded exponential backoff and jitter; resumable downloads only when range semantics and partial-file validation permit; timeout/cancellation; disk-space checks; temporary partial files; hash/size verification before promotion; per-source diagnostics without credential leakage.
+Метаданные артефакта должны связывать как минимум: идентификатор и версию, размер и криптографический хеш, источник и издателя, требования к Minecraft/загрузчику/Java, версию схемы манифеста, идентификатор ключа подписи, срок действия метаданных и список разрешённых зеркал/политику источников.
 
-## Mirror fallback
-Fallback is allowed only across approved sources and only when bytes match the authenticated manifest. Never silently accept a different hash because the primary source failed. If all sources fail verification or are unavailable, stop installation and report a recoverable error.
+Хеш имеет смысл только тогда, когда ожидаемое значение получено из доверенных аутентифицированных метаданных. Если доверенные метаданные отсутствуют или проверка не пройдена — установка прекращается.
 
-## Transactional update lifecycle
-1. Resolve and authenticate update metadata.
-2. Create isolated staging area.
-3. Download required artifacts to temporary paths.
-4. Verify size, hash, signature/metadata and compatibility.
-5. Prepare transaction plan and preserve user data.
-6. Activate using atomic filesystem operations where supported.
-7. Verify resulting installation.
-8. Commit transaction state and retain rollback material according to policy.
-9. On failure, restore previous known-good state and report the failure.
+## Движок загрузок
 
-The launcher updater must be independently updateable (bootstrapper/updater boundary) so the running launcher can be safely replaced on restart.
+Обязательное поведение: ограниченная параллельность и приоритеты очереди; повтор с ограниченной экспоненциальной задержкой и случайным разбросом; возобновление только при корректной поддержке Range и проверке частичного файла; тайм-ауты и отмена; проверка свободного места; временные файлы; проверка размера/хеша до переноса в итоговое хранилище; диагностика источника без раскрытия секретов.
 
-## Data preservation
-Never overwrite player saves or user-managed configuration as an incidental part of an update. Official profile files may be managed under explicit policy, but user data remains separately owned and backed up.
+## Резервные зеркала
 
-## Key lifecycle
-Keep the root trust key offline. Separate release, manifest and repository signing roles. Define rotation, revocation, expiry and recovery procedures before production. Prefer established secure-update frameworks and vetted libraries over custom cryptographic formats.
+Переход разрешён только на одобренные источники и только если полученные байты совпадают с доверенным манифестом. Нельзя принимать другой хеш лишь потому, что основной источник недоступен. Если все источники недоступны или не проходят проверку, установка останавливается с понятной восстанавливаемой ошибкой.
+
+## Транзакционный цикл обновления
+
+1. Получить и проверить доверенные метаданные обновления.
+2. Создать изолированную временную область.
+3. Скачать необходимые файлы во временные пути.
+4. Проверить размер, хеш, подпись/метаданные и совместимость.
+5. Подготовить план операции и сохранить пользовательские данные.
+6. Активировать обновление атомарными файловыми операциями там, где это возможно.
+7. Проверить получившуюся установку.
+8. Зафиксировать состояние операции и сохранить материалы для отката согласно политике.
+9. При ошибке восстановить предыдущую рабочую версию и сообщить о причине.
+
+Механизм обновления лаунчера должен обновляться независимо (граница bootstrapper/updater), чтобы безопасно заменить работающий лаунчер после перезапуска.
+
+## Сохранность данных
+
+Не перезаписывай миры и пользовательскую конфигурацию как побочный эффект обновления. Файлы официального профиля могут управляться отдельной политикой, но пользовательские данные должны иметь отдельного владельца и резервную копию.
+
+## Жизненный цикл ключей
+
+Корневой ключ доверия хранится офлайн. Роли подписи релизов, манифестов и репозитория разделены. До production определи ротацию, отзыв, сроки действия и восстановление. Предпочитай проверенные библиотеки и существующие схемы безопасного обновления собственным криптографическим форматам.

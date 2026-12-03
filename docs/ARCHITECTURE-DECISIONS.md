@@ -1,55 +1,57 @@
-# Architecture Decision Register
+# Реестр архитектурных решений
 
-**Status:** Living source of truth  
-**Last reviewed:** 2026-12-03
+Статус: действующий источник утверждённых решений. Последняя проверка: 2026-12-03.
 
-This register records decisions explicitly confirmed by the product owner. Exploratory discussion is not automatically approval. Earlier planning choices whose historic numbering is ambiguous are grouped by topic rather than assigned invented IDs.
+В реестре фиксируются решения, явно подтверждённые владельцем проекта. Обсуждение или рекомендация сами по себе не считаются утверждением. Для ранних решений с неоднозначной исторической нумерацией номера не придумываются.
 
-## Confirmed decisions 24–31
-| ID | Decision | Approved choice | Consequence |
+## Утверждённые решения 24–31
+
+| № | Область | Утверждённый вариант | Последствие |
 |---|---|---|---|
-| 24 | Server database | PostgreSQL + Redis | PostgreSQL is authoritative; Redis is cache/ephemeral coordination and never the sole durable source. |
-| 25 | Local database | SQLite | Stores local metadata/settings/instance state and secret references, never plaintext OAuth tokens. |
-| 26 | Windows client technology | C# + .NET 10 LTS | Primary Windows client language/runtime. |
-| 27 | Desktop UI | WPF + MVVM + WebView2 | WPF/MVVM is the native shell; WebView2 is restricted to selected presentation surfaces. |
-| 28 | Backend technology | ASP.NET Core + .NET 10 LTS | Backend uses the .NET platform. |
-| 29 | Client/backend communication | REST + SignalR | REST for request/response; SignalR for realtime notifications/status/events. gRPC is deferred until a demonstrated need. |
-| 30 | API versioning | Hybrid | Major API version in URL plus independent client compatibility policy. |
-| 31 | Contract strategy | OpenAPI + JSON Schema + Protocol Contracts | Contracts cover REST, SignalR events and internal module interactions. |
+| 24 | Серверная база | PostgreSQL + Redis | PostgreSQL — основное хранилище; Redis — кэш и временная координация, не единственный источник данных. |
+| 25 | Локальная база | SQLite | Настройки, метаданные и состояние экземпляров; OAuth-секреты в открытом виде не хранятся. |
+| 26 | Технология Windows-клиента | C# + .NET 10 LTS | Основной язык и среда выполнения клиента. |
+| 27 | Интерфейс | WPF + MVVM + WebView2 | Нативная оболочка WPF/MVVM; WebView2 только для отдельных экранов. |
+| 28 | Серверная технология | ASP.NET Core + .NET 10 LTS | Серверная часть использует платформу .NET. |
+| 29 | Связь клиента и сервера | REST + SignalR | REST — запросы и ответы; SignalR — события и уведомления. gRPC отложен до появления необходимости. |
+| 30 | Версионирование API | Гибридное | Основная версия API указывается в URL; совместимость клиента проверяется отдельной политикой. |
+| 31 | Контракты | OpenAPI + JSON Schema + Protocol Contracts | Контракты описывают REST, события SignalR и внутреннее взаимодействие модулей. |
 
-## Other approved product and security constraints
+## Другие утверждённые ограничения
 
-### Product and game management
-- Windows is the initial client platform.
-- Product is both the official RASKOL launcher and a general Minecraft instance launcher.
-- Multi-loader architecture: Vanilla, Fabric and NeoForge are initial targets; Forge and Quilt are supported through extensible adapters/roadmap.
-- Instances are isolated for mods, configuration, saves and settings. Shared immutable assets/libraries/Java may be reused with safe reference tracking.
-- Official and user-created profiles coexist. Official profiles may require updates; user profiles follow configurable update policy.
-- Catalog includes official and moderated user-published packs. Manual import supports relevant mod, resource-pack, shader-pack and pack formats with validation and provenance tracking.
-- Provider integration is adapter-based and subject to provider API terms and redistribution licenses.
-- A Paper server plugin is not a client mod loader requirement.
+### Продукт и игровые экземпляры
+- Первая платформа клиента — Windows.
+- Лаунчер одновременно является официальным лаунчером RASKOL и универсальным менеджером Minecraft-экземпляров.
+- Архитектура загрузчиков расширяемая: Vanilla, Fabric и NeoForge — начальные цели; Forge и Quilt подключаются через адаптеры.
+- Моды, конфигурации, сохранения и настройки изолируются по экземплярам. Неизменяемые assets/libraries/Java можно переиспользовать с безопасным учётом ссылок.
+- Официальные и пользовательские профили существуют одновременно; политика обновлений для них может различаться.
+- Каталог включает официальный и модерируемый пользовательский контент. Ручной импорт проверяет формат, происхождение и целостность.
+- Интеграции поставщиков реализуются через адаптеры с соблюдением их API и лицензий.
+- Paper-плагин — серверное расширение, а не клиентский загрузчик модов.
 
-### Delivery and updates
-- Stable is the default update channel; Beta and Canary remain architectural options.
-- Official profiles may require updates; user profiles have configurable notification/confirmation/automatic update behavior.
-- Failed updates restore a known-good prior state without overwriting user saves or user-managed configuration.
-- Delivery is hybrid (RASKOL repository, CDN/mirrors and permitted external providers).
-- Mirror fallback is allowed only when downloaded bytes match authenticated trusted metadata. Resume/retry is supported; unverifiable content fails closed.
+### Доставка и обновления
+- Stable используется по умолчанию; архитектура предусматривает Beta и Canary.
+- Для официальных профилей обновление может быть обязательным; пользовательские профили настраиваются отдельно.
+- При ошибке обновления возвращается рабочая версия без перезаписи миров и пользовательской конфигурации.
+- Доставка гибридная: репозиторий RASKOL, CDN/зеркала и разрешённые внешние источники.
+- Резервный источник допускается только при совпадении данных с доверенными метаданными.
 
-### Identity and security
-- Microsoft and RASKOL identity are hybrid: ordinary Minecraft use may authenticate through Microsoft without RASKOL ID; RASKOL services require RASKOL identity.
-- Multiple Microsoft accounts may be managed in one launcher. Do not infer that multiple RASKOL IDs are permitted.
-- Microsoft ↔ RASKOL linking is flexible but requires proof of control and server-side policy checks.
-- Token storage is combined: Windows Credential Manager/DPAPI for secrets; SQLite stores metadata/references only.
-- Microsoft OAuth uses Authorization Code + PKCE via system browser; never collect Microsoft passwords.
-- Root trust key is offline; signing roles are separated. Apply established update-framework principles and do not invent cryptographic protocols.
-- Permissions use RBAC + ABAC. Launcher and server share identity but have separately scoped permissions.
-- Server architecture is a modular monolith initially; infrastructure components can scale independently without premature microservices.
-- Device/session management, revocation and auditability are required platform capabilities.
-- Offline mode is limited to previously installed/local gameplay under local policy; it must not fabricate Microsoft credentials or bypass official authentication.
+### Идентификация и безопасность
+- Microsoft и RASKOL ID работают по гибридной модели: обычная игра может использовать Microsoft без RASKOL ID; сервисы RASKOL требуют соответствующую идентификацию.
+- В одном лаунчере поддерживается несколько Microsoft-аккаунтов. Это не означает автоматическое разрешение нескольких RASKOL ID.
+- Связь Microsoft ↔ RASKOL ID гибкая, но требует подтверждения владения и серверной проверки политики.
+- Секреты хранятся через Windows Credential Manager/DPAPI; SQLite хранит только ссылки и метаданные.
+- Microsoft OAuth: Authorization Code + PKCE через системный браузер. Пароли Microsoft не запрашиваются.
+- Корневой ключ доверия хранится офлайн; роли подписи разделены. Используются проверенные принципы безопасного обновления, собственные криптографические протоколы не изобретаются.
+- Права строятся на RBAC + ABAC; общая идентичность не означает одинаковые полномочия во всех подсистемах.
+- Сервер изначально является модульным монолитом; микросервисы выделяются только при обоснованной необходимости.
+- Управление устройствами/сессиями, отзыв доступа и аудит обязательны.
+- Офлайн-режим ограничен ранее установленной локальной игрой и не подделывает Microsoft-токены.
 
-## Decision change policy
-A decision can be changed only with explicit product-owner approval. The PR changing it must include previous and proposed decision, reason/trade-offs, affected code/data/API/security boundaries, migration/compatibility plan, tests and documentation updates.
+## Правила изменения решений
 
-## Open decisions
-Unresolved details must be recorded in PROJECT-STATE.md and discussed before implementation. Do not silently convert a recommendation or default into an approved decision.
+Изменять утверждённое решение можно только после явного согласования с владельцем проекта. PR должен содержать прежний и новый вариант, причину, компромиссы, затронутые модули/API/данные/безопасность, план миграции и совместимости, тесты и обновлённую документацию.
+
+## Открытые вопросы
+
+Нерешённые детали фиксируются в PROJECT-STATE.md и обсуждаются до реализации. Рекомендацию нельзя молча превращать в утверждённое решение.
