@@ -4,22 +4,27 @@
 **Repository:** hayferdahmer/RASKOL-Launcher  
 **Default branch:** main
 
-## Verified GitHub state
-- Initial foundation PR #1: https://github.com/hayferdahmer/RASKOL-Launcher/pull/1
-- PR #1 branch: feat/initial-foundation; open Draft; base main.
-- PR #1 head at initial CI review: 03856c5e3c9a387013af4e8e55ee6ad473e94fea.
-- Documentation/dependency PR #2: https://github.com/hayferdahmer/RASKOL-Launcher/pull/2
-- PR #2 branch: docs/architecture-source-of-truth; open Draft; base feat/initial-foundation.
-- PR #2 latest head at this state update: 4d634e7f53c9c73276e3fe849035720c300a087f.
-- PR #2 intentionally depends on PR #1 and must not be merged independently to main before the foundation PR is resolved.
-- CI run for the PR #2 branch head: https://github.com/hayferdahmer/RASKOL-Launcher/actions/runs/47040650155. It was in progress when this file was updated; do not report it as passing until the completed result is inspected.
+## Pull requests and branches
+- PR #1 — Initial foundation: https://github.com/hayferdahmer/RASKOL-Launcher/pull/1
+  - Branch: feat/initial-foundation
+  - Base: main
+  - Status: open, Draft
+  - Initial head reviewed: 03856c5e3c9a387013af4e8e55ee6ad473e94fea
+- PR #2 — Architecture source of truth and dependency remediation: https://github.com/hayferdahmer/RASKOL-Launcher/pull/2
+  - Branch: docs/architecture-source-of-truth
+  - Base: feat/initial-foundation
+  - Status: open, Draft
+  - Branch head inspected immediately before this state refresh: d71966a287158fb8ad9477758c11c370aa804808
+  - PR #2 depends on PR #1 and must not be merged independently to main before the foundation PR is resolved.
 
-## Diagnosed initial CI failure
+Always inspect the live PR head SHA and Actions state before continuing; a SHA recorded here is a historical checkpoint, not a substitute for live GitHub state.
+
+## Initial CI failure — diagnosed
 Detailed logs for initial run https://github.com/hayferdahmer/RASKOL-Launcher/actions/runs/47039720451 were retrieved. Restore failed because NuGet audit warnings were treated as errors:
 - NU1903: Microsoft.OpenApi 2.0.0 was affected by GHSA-v5pm-xwqc-g5wc (fixed 2.x line begins at 2.7.5).
 - NU1903: SQLitePCLRaw.lib.e_sqlite3 2.1.11 was affected by GHSA-2m69-gcr7-jv3q (the advisory affects versions through 2.1.11).
 
-PR #2 updates the dependency baseline:
+PR #2 proposes:
 - Microsoft.AspNetCore.OpenApi 10.0.15
 - Microsoft.OpenApi 2.7.5, explicitly referenced by the API project
 - EF Core / EF Core SQLite 10.0.15
@@ -27,15 +32,10 @@ PR #2 updates the dependency baseline:
 - Npgsql EF Core provider 10.0.4
 - SQLitePCLRaw bundle/core 2.1.14, explicitly referenced by the local data project
 
-NuGet audit remains enabled; no advisory suppression or warning downgrade was introduced. The dependency fix is proposed until CI confirms the resolved graph and full build.
+NuGet audit remains enabled; no advisory suppression or warning downgrade was introduced. The remediation is not verified until Restore, Build and Test pass on the current PR head.
 
 ## Documentation source of truth
-PR #2 adds:
-- Master architecture and approved decision register.
-- Mandatory AI working guide and current project state.
-- System module ownership map.
-- API/realtime, database, identity/authentication, game manager, update/delivery, testing/CI specifications.
-- Expanded README navigation, architecture, contracts, roadmap and security documents.
+PR #2 adds the master architecture, architecture decision register, AI working guide, project state, module map, API design, database design, identity/authentication, game manager, update/delivery and testing/CI documentation. It also expands README navigation, architecture, contracts, roadmap and security documents.
 
 Before every task, an AI agent must read AI-WORKING-GUIDE.md, PROJECT-STATE.md, MASTER-ARCHITECTURE.md, ARCHITECTURE-DECISIONS.md, relevant module docs, ROADMAP.md and live PR/CI state. Repository documentation and GitHub state outrank model memory.
 
@@ -64,7 +64,7 @@ Before every task, an AI agent must read AI-WORKING-GUIDE.md, PROJECT-STATE.md, 
 - Full diagnostics, Windows runtime QA, packaging and release automation.
 
 ## Active blockers and risks
-1. PR #2 dependency remediation has not yet been validated by a completed CI run.
+1. PR #2 dependency remediation is awaiting a completed CI run on its current head.
 2. WPF and Windows-specific projects must be built/tested on Windows runners; portable backend/domain tests should remain independently runnable where practical.
 3. Initial scaffold still requires review of project references, package versions, configuration defaults, secret handling and solution build.
 4. The scaffold is not production-ready; security-critical capabilities remain unimplemented.
@@ -76,4 +76,4 @@ Before every task, an AI agent must read AI-WORKING-GUIDE.md, PROJECT-STATE.md, 
 4. Once the foundation is green and reviewed, start the first functional slice: Game Instance domain model and lifecycle tests.
 
 ## Update rule
-Update this file in every PR that materially changes implementation status, active blockers, branch/PR ownership or next steps. Record verification timestamp and exact head SHA. Roadmap checkboxes alone are not evidence of completion.
+Update this file in every PR that materially changes implementation status, active blockers, branch/PR ownership or next steps. Record verification timestamp and the last inspected commit SHA. Roadmap checkboxes alone are not evidence of completion.
