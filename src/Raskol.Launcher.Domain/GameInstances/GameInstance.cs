@@ -16,19 +16,23 @@ public sealed class GameInstance
         MinimumJavaMajor = minimumJavaMajor;
         CreatedAt = createdAt;
         Status = GameInstanceStatus.Created;
+        ProcessTerminationConfirmed = true;
     }
 
     public Guid Id { get; }
     public string Name { get; }
     public string MinecraftVersion { get; }
-
-    /// <summary>Stable loader identifier; new loaders do not require changing this lifecycle model.</summary>
     public string LoaderId { get; }
-
     public string? LoaderVersion { get; }
     public int MinimumJavaMajor { get; }
     public DateTimeOffset CreatedAt { get; }
     public GameInstanceStatus Status { get; private set; }
+
+    /// <summary>
+    /// False from launch initiation until the application confirms that no game
+    /// process remains. A failure state alone is not proof that the process exited.
+    /// </summary>
+    public bool ProcessTerminationConfirmed { get; private set; }
 
     /// <summary>A non-sensitive diagnostic code. Detailed exception text and secrets do not belong in this aggregate.</summary>
     public string? FailureCode { get; private set; }
@@ -62,6 +66,7 @@ public sealed class GameInstance
     public void MarkReady()
     {
         EnsureStatus(nameof(MarkReady), GameInstanceStatus.Created, GameInstanceStatus.Failed);
+        EnsureProcessTerminationConfirmed(nameof(MarkReady));
         Status = GameInstanceStatus.Ready;
         FailureCode = null;
     }
@@ -70,6 +75,7 @@ public sealed class GameInstance
     {
         EnsureStatus(nameof(BeginLaunch), GameInstanceStatus.Ready);
         Status = GameInstanceStatus.Launching;
+        ProcessTerminationConfirmed = false;
     }
 
     public void MarkRunning()
@@ -88,6 +94,7 @@ public sealed class GameInstance
     {
         EnsureStatus(nameof(CompleteStop), GameInstanceStatus.Stopping);
         Status = GameInstanceStatus.Ready;
+        ProcessTerminationConfirmed = true;
     }
 
     public void MarkFailed(string failureCode)
@@ -97,10 +104,21 @@ public sealed class GameInstance
         Status = GameInstanceStatus.Failed;
     }
 
+    /// <summary>
+    /// Explicit confirmation from the process-control adapter that the game process
+    /// is no longer alive. Required before retrying or deleting after a runtime failure.
+    /// </summary>
+    public void ConfirmProcessStopped()
+    {
+        EnsureStatus(nameof(ConfirmProcessStopped), GameInstanceStatus.Failed);
+        ProcessTerminationConfirmed = true;
+    }
+
     /// <summary>Logical deletion only; file removal and reference release belong to a transactional application workflow.</summary>
     public void MarkDeleted()
     {
         EnsureStatus(nameof(MarkDeleted), GameInstanceStatus.Created, GameInstanceStatus.Ready, GameInstanceStatus.Failed);
+        EnsureProcessTerminationConfirmed(nameof(MarkDeleted));
         Status = GameInstanceStatus.Deleted;
         FailureCode = null;
     }
@@ -109,6 +127,12 @@ public sealed class GameInstance
     {
         if (Status == GameInstanceStatus.Deleted)
             throw new InvalidOperationException($"{operation} is not allowed for a deleted instance.");
+    }
+
+    private void EnsureProcessTerminationConfirmed(string operation)
+    {
+        if (!ProcessTerminationConfirmed)
+            throw new InvalidOperationException($"{operation} requires confirmation that the game process has stopped.");
     }
 
     private void EnsureStatus(string operation, params GameInstanceStatus[] allowedStatuses)

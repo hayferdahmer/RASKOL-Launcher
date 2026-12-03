@@ -17,6 +17,7 @@ public sealed class GameInstanceTests
         Assert.Equal("Main profile", instance.Name);
         Assert.Equal("fabric", instance.LoaderId);
         Assert.Equal(GameInstanceStatus.Created, instance.Status);
+        Assert.True(instance.ProcessTerminationConfirmed);
         Assert.Null(instance.FailureCode);
     }
 
@@ -46,9 +47,11 @@ public sealed class GameInstanceTests
         var instance = CreateInstance();
         instance.MarkReady();
         instance.BeginLaunch();
+        Assert.False(instance.ProcessTerminationConfirmed);
         instance.MarkRunning();
         instance.BeginStop();
         instance.CompleteStop();
+        Assert.True(instance.ProcessTerminationConfirmed);
         Assert.Equal(GameInstanceStatus.Ready, instance.Status);
     }
 
@@ -86,13 +89,30 @@ public sealed class GameInstanceTests
     }
 
     [Fact]
-    public void Failure_CanBeRevalidated()
+    public void RuntimeFailure_MustConfirmProcessStoppedBeforeDeleteOrRetry()
     {
         var instance = CreateInstance();
-        instance.MarkFailed("JAVA_NOT_FOUND");
+        instance.MarkReady();
+        instance.BeginLaunch();
+        instance.MarkRunning();
+        instance.MarkFailed("PROCESS_EXIT_UNKNOWN");
+
+        Assert.False(instance.ProcessTerminationConfirmed);
+        Assert.Throws<InvalidOperationException>(instance.MarkDeleted);
+        Assert.Throws<InvalidOperationException>(instance.MarkReady);
+
+        instance.ConfirmProcessStopped();
         instance.MarkReady();
         Assert.Equal(GameInstanceStatus.Ready, instance.Status);
-        Assert.Null(instance.FailureCode);
+    }
+
+    [Fact]
+    public void FailureBeforeLaunchCanBeRetriedWithoutProcessConfirmation()
+    {
+        var instance = CreateInstance();
+        instance.MarkFailed("METADATA_INVALID");
+        instance.MarkReady();
+        Assert.True(instance.ProcessTerminationConfirmed);
     }
 
     [Fact]
