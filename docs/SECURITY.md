@@ -1,48 +1,48 @@
-# Security Baseline
+# Основные требования безопасности
 
-**Status:** Approved security principles; implementation incomplete.  
-**Last updated:** 2026-12-03
+Статус: принципы безопасности утверждены, реализация не завершена. Последнее обновление: 2026-12-03.
 
-## Identity and authentication
-- Microsoft authentication uses OAuth Authorization Code with PKCE through the system browser.
-- Never collect or store a Microsoft account password.
-- Microsoft, Xbox Live and Minecraft Services tokens have distinct issuers, audiences, lifetimes and refresh/revocation rules.
-- RASKOL ID is a separate platform identity. Microsoft authentication alone does not grant RASKOL permissions.
-- Linking identities requires proof of control and explicit server-side policy checks.
+## Идентификация и аутентификация
+- Microsoft-вход выполняется через OAuth Authorization Code + PKCE в системном браузере.
+- Никогда не запрашивай и не храни пароль Microsoft.
+- Токены Microsoft, Xbox Live и Minecraft Services имеют разные издателей, аудитории, сроки жизни и правила обновления/отзыва.
+- RASKOL ID — отдельная идентичность платформы. Вход через Microsoft сам по себе не предоставляет права RASKOL.
+- Привязка идентичностей требует подтверждения владения и явной серверной проверки политики.
 
-## Local secrets
-- Store refresh/access tokens only in Windows Credential Manager or DPAPI-protected storage according to secret type and lifecycle.
-- SQLite stores secret references and non-secret metadata only.
-- Never write tokens, authorization codes, passwords or private keys to logs, crash reports or analytics.
+## Локальные секреты
+- Храни токены только в Windows Credential Manager или защищённом DPAPI-хранилище с учётом типа секрета и его жизненного цикла.
+- SQLite хранит только ссылки на секреты и несекретные метаданные.
+- Не записывай токены, коды авторизации, пароли и приватные ключи в логи, отчёты об ошибках и аналитику.
 
-## Trust and signing
-- Keep the root trust key offline.
-- Separate release, manifest and repository signing roles.
-- Use established update-framework principles (expiry, rollback/replay protection, key rotation and revocation); do not invent cryptographic protocols.
-- Verify artifact hashes against authenticated metadata before activation. A hash alone does not establish publisher identity.
+## Доверие и подписи
+- Корневой ключ доверия хранится офлайн.
+- Разделяй роли подписи релизов, манифестов и репозитория.
+- Используй проверенные принципы безопасного обновления: срок действия, защита от отката и повторного воспроизведения, ротация и отзыв ключей. Не изобретай криптографические протоколы.
+- Проверяй хеши артефактов по аутентифицированным метаданным до активации. Сам по себе хеш не подтверждает личность издателя.
 
-## Third-party content
-Mods and loaders can execute code with the Windows user's privileges. Signatures and hashes prove integrity/provenance, not benign behavior. Show source and trust information, isolate staging, and require explicit consent for risky imports.
+## Сторонний контент
 
-## Server boundaries
-- PostgreSQL is authoritative; Redis data must be recoverable.
-- Apply least privilege to database roles, API credentials and signing identities.
-- Keep secrets out of source control and use environment/secret-provider configuration.
-- Administrative actions require authorization, audit records and stronger confirmation for sensitive operations.
-- WebView2 is an untrusted presentation boundary with a narrow, validated bridge.
+Моды и загрузчики могут исполнять код с правами пользователя Windows. Подписи и хеши подтверждают целостность и происхождение, но не безвредность кода. Показывай источник и уровень доверия, используй изолированную подготовку и требуй явного согласия на рискованный импорт.
 
-## Dependency security and CI findings
-NuGet audit remains enabled and security warnings are treated as build failures. The initial CI Restore failure exposed:
-- GHSA-v5pm-xwqc-g5wc in Microsoft.OpenApi 2.0.0. The fixed 2.x line begins at 2.7.5.
-- GHSA-2m69-gcr7-jv3q affecting SQLitePCLRaw.lib.e_sqlite3 versions through 2.1.11.
+## Серверные границы
+- PostgreSQL — основное хранилище; данные Redis должны восстанавливаться.
+- Используй минимальные права для ролей БД, API-учётных данных и ключей подписи.
+- Не храни секреты в Git; используй переменные окружения и специализированные хранилища секретов.
+- Административные действия требуют проверки прав, аудита и дополнительного подтверждения для чувствительных операций.
+- WebView2 — недоверенная граница представления с узким проверяемым мостом.
 
-The first remediation attempt exposed a compatibility constraint: Microsoft.AspNetCore.OpenApi 10.0.15 requires Microsoft.OpenApi >= 2.13.0 and < 3.0.0. The current proposed pin is therefore Microsoft.OpenApi 2.13.0, which is above the advisory's patched 2.x floor, together with SQLitePCLRaw bundle/core 2.1.14. This remains unverified until the latest CI run passes Restore, Build and Test.
+## Безопасность зависимостей и результаты CI
 
-Do not suppress advisories or downgrade warnings to obtain a green build.
+NuGet Audit остаётся включённым, предупреждения безопасности считаются ошибками сборки. Первоначальная ошибка Restore выявила:
+- GHSA-v5pm-xwqc-g5wc для Microsoft.OpenApi 2.0.0. Исправленная ветка 2.x начинается с 2.7.5.
+- GHSA-2m69-gcr7-jv3q для SQLitePCLRaw.lib.e_sqlite3 версий до 2.1.11 включительно.
 
-Advisories:
+Первая попытка исправления выявила требование совместимости: Microsoft.AspNetCore.OpenApi 10.0.15 требует Microsoft.OpenApi не ниже 2.13.0 и ниже 3.0.0. Поэтому используется Microsoft.OpenApi 2.13.0 и SQLitePCLRaw bundle/core 2.1.14. Исправление прошло Restore, Build и Test на проверенном SHA PR #2. Не подавляй предупреждения и не отключай аудит ради зелёной сборки.
+
+Рекомендации безопасности:
 - https://github.com/advisories/GHSA-v5pm-xwqc-g5wc
 - https://github.com/advisories/GHSA-2m69-gcr7-jv3q
 
-## Current implementation gaps
-Authentication, authorization policies, key management, signed manifests, audit events and rate limiting are not yet implemented. Do not expose this scaffold as a production service until these controls and security tests are complete.
+## Текущие пробелы
+
+Аутентификация, политики авторизации, управление ключами, подписанные манифесты, аудит и ограничение частоты запросов ещё не реализованы. Не публикуй этот каркас как production-сервис, пока эти механизмы и тесты безопасности не будут завершены.
