@@ -1,34 +1,46 @@
-# Game Manager and Minecraft Integration
+# Управление игрой и интеграция с Minecraft
 
-**Status:** Target behavior; initial scaffold only.
+Статус: целевое поведение; сейчас реализован только начальный каркас.
 
-## Instance model
-Each game instance has a stable launcher-owned identifier and an explicit Minecraft version, loader profile, Java requirement, directory layout and update policy.
+## Модель игрового экземпляра
 
-Instances isolate mods and loader-specific files, configuration, saves/worlds, resource packs/shader packs, and per-instance settings/launch options.
+У каждого экземпляра есть постоянный идентификатор лаунчера, версия Minecraft, профиль загрузчика, требования к Java, структура каталогов и политика обновлений.
 
-Immutable shared assets, libraries and verified Java runtimes may be reused across instances. Shared content must be content-addressed or otherwise integrity-identified, reference-tracked and safe to garbage-collect only when no live instance or transaction references it.
+Экземпляры изолируют:
+- моды и файлы конкретного загрузчика;
+- конфигурации;
+- сохранения и миры;
+- наборы ресурсов и шейдеры;
+- индивидуальные настройки и параметры запуска.
 
-Deleting an instance must never delete shared files still used elsewhere. User saves and user-managed configuration require explicit preservation/backup behavior.
+Неизменяемые assets, libraries и проверенные версии Java могут совместно использоваться несколькими экземплярами. Общие файлы должны иметь проверяемую идентичность, учёт ссылок и безопасное удаление только тогда, когда на них не ссылается ни один экземпляр или незавершённая операция.
 
-## Loader adapters
-Use a common adapter contract for loader metadata resolution, compatibility checks, install planning and verification.
+Удаление экземпляра не должно удалять общие файлы, используемые другими экземплярами. Сохранения и пользовательские конфигурации требуют явного сохранения или резервного копирования.
 
-Initial targets: Vanilla, Fabric and NeoForge. Architectural extension points: Forge, Quilt and future loaders.
+## Адаптеры загрузчиков
 
-Do not hardcode loader-specific behavior throughout the UI or generic instance lifecycle. Adapters own provider-specific details and expose normalized results.
+Используй общий контракт адаптера для получения метаданных, проверки совместимости, подготовки установки и проверки результата.
 
-## Paper server compatibility
-Paper plugins are server-side plugins. A Paper server does not inherently require a Fabric/NeoForge client. Only explicitly documented server-required client mods may affect the client profile.
+Начальные цели: Vanilla, Fabric и NeoForge. Архитектура должна позволять подключить Forge, Quilt и будущие загрузчики.
 
-## Java Runtime Manager
-Resolve the Java runtime required by the selected Minecraft version/loader. Prefer launcher-managed, verified runtimes where policy allows. Validate executable identity/version and architecture. Do not silently download or execute arbitrary runtime installers.
+Не размазывай особенности конкретных загрузчиков по интерфейсу и общему жизненному циклу экземпляра. Адаптер скрывает детали поставщика и возвращает унифицированный результат.
 
-## Metadata and compatibility
-Game/loader metadata must be versioned, source-attributed and integrity-checked. Distinguish Minecraft version, loader name/version, Java major/runtime constraints, modpack manifest schema and RASKOL API client compatibility.
+## Совместимость с Paper
 
-## Lifecycle safety
-Instance creation/import/update/deletion should be explicit state transitions. Use staging and recoverable operations. Interrupted operations must be detectable and safely resumed or rolled back. Validate imported archives against path traversal, archive bombs, unexpected executable content and unsupported formats.
+Paper-плагины работают на стороне сервера. Сам по себе Paper-сервер не требует Fabric/NeoForge на клиенте. Клиентский мод нужен только тогда, когда это прямо указано требованиями конкретного сервера.
 
-## Formats and provenance
-Support relevant .jar, .zip and .mrpack import use cases with format-specific validation. Do not automatically execute unknown installers. Track source, publisher, version, hash, license metadata where available and user consent. Hash/signature verification does not prove a mod is safe to execute.
+## Управление Java Runtime
+
+Подбирай среду Java под выбранную версию Minecraft и загрузчик. По возможности используй управляемые лаунчером проверенные среды. Проверяй путь к исполняемому файлу, версию и архитектуру. Не загружай и не запускай неизвестные установщики Java без явной политики.
+
+## Метаданные и совместимость
+
+Метаданные игры и загрузчиков должны быть версионированы, иметь указание источника и проходить проверку целостности. Разделяй версию Minecraft, имя/версию загрузчика, требования к Java, версию схемы сборки и совместимость клиента с API RASKOL.
+
+## Безопасность жизненного цикла
+
+Создание, импорт, обновление и удаление экземпляра оформляются как явные переходы состояния. Используй временную область и операции с возможностью восстановления. Прерванные операции должны безопасно продолжаться или откатываться. Проверяй импортируемые архивы на обход путей, архивные бомбы, неожиданные исполняемые файлы и неподдерживаемые форматы.
+
+## Форматы и происхождение
+
+Поддерживай нужные сценарии импорта .jar, .zip и .mrpack с отдельной проверкой формата. Не запускай неизвестные установщики автоматически. Сохраняй источник, издателя, версию, хеш, сведения о лицензии (если доступны) и согласие пользователя. Хеш и подпись не доказывают безопасность запуска мода.
