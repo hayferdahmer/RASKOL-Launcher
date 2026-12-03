@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Raskol.Launcher.Contracts/Raskol.Launcher.Contracts.csproj" />
+    <Project Path="src/Raskol.Launcher.Domain/Raskol.Launcher.Domain.csproj" />
+    <Project Path="src/Raskol.Launcher.Application/Raskol.Launcher.Application.csproj" />
+    <Project Path="src/Raskol.Launcher.Infrastructure/Raskol.Launcher.Infrastructure.csproj" />
+    <Project Path="src/Raskol.Launcher.Api/Raskol.Launcher.Api.csproj" />
+    <Project Path="src/Raskol.Launcher.Client.Core/Raskol.Launcher.Client.Core.csproj" />
+    <Project Path="src/Raskol.Launcher.Client.Data/Raskol.Launcher.Client.Data.csproj" />
+    <Project Path="src/Raskol.Launcher.Client.UI/Raskol.Launcher.Client.UI.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Raskol.Launcher.Domain.Tests/Raskol.Launcher.Domain.Tests.csproj" />
+  </Folder>
+</Solution>
