@@ -36,7 +36,9 @@ NuGet audit remains enabled and security warnings are treated as build failures.
 - GHSA-v5pm-xwqc-g5wc in Microsoft.OpenApi 2.0.0. The fixed 2.x line begins at 2.7.5.
 - GHSA-2m69-gcr7-jv3q affecting SQLitePCLRaw.lib.e_sqlite3 versions through 2.1.11.
 
-The remediation pins Microsoft.OpenApi 2.7.5 and SQLitePCLRaw bundle/core 2.1.14, alongside current compatible .NET 10 servicing packages. This is a proposed remediation until CI confirms the resolved dependency graph and full build. Do not suppress advisories to obtain a green build.
+The first remediation attempt exposed a compatibility constraint: Microsoft.AspNetCore.OpenApi 10.0.15 requires Microsoft.OpenApi >= 2.13.0 and < 3.0.0. The current proposed pin is therefore Microsoft.OpenApi 2.13.0, which is above the advisory's patched 2.x floor, together with SQLitePCLRaw bundle/core 2.1.14. This remains unverified until the latest CI run passes Restore, Build and Test.
+
+Do not suppress advisories or downgrade warnings to obtain a green build.
 
 Advisories:
 - https://github.com/advisories/GHSA-v5pm-xwqc-g5wc
