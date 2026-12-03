@@ -1,49 +1,48 @@
-# RASKOL Launcher — Implementation Roadmap
+# RASKOL Launcher — план разработки
 
-**Status:** Active  
-**Last updated:** 2026-12-03
+Состояние: разработка продолжается. Последнее обновление: 2026-12-03.
 
-Roadmap checkboxes reflect verified repository work only. Current branch/PR/CI evidence and blockers are maintained in PROJECT-STATE.md.
+Отмечай задачу выполненной только после проверки реальных изменений в репозитории. Текущее состояние веток, PR, CI и блокеров фиксируется в PROJECT-STATE.md.
 
-## Phase 0 — Repository and build foundation
-- [x] Establish repository and initial .NET solution scaffold (PR #1; not merged)
-- [x] Add initial API health endpoint and WPF shell (scaffold only)
-- [x] Add baseline CI workflow
-- [x] Establish architecture source-of-truth documentation in the documentation PR (pending PR review)
-- [ ] Resolve security-audit restore failures and obtain green CI on the latest PR head
-- [ ] Review the complete foundation diff and merge only after explicit approval
+## Этап 0 — Репозиторий и основа сборки
+- [x] Создать репозиторий и начальную структуру решения .NET. PR #1 включён в PR #2.
+- [x] Добавить начальный API health endpoint и оболочку WPF — пока только каркас.
+- [x] Добавить базовый workflow CI.
+- [x] Создать основную архитектурную документацию.
+- [x] Исправить обнаруженные проблемы аудита зависимостей. Restore, Build и Test прошли на SHA PR #2.
+- [ ] Завершить перевод всей документации на русский.
 
-## Phase 1 — Core launcher runtime
-- [ ] Instance domain model and lifecycle invariants
-- [ ] Java runtime discovery and management
-- [ ] Game version and loader metadata
-- [ ] Immutable shared assets/libraries with safe reference tracking
-- [ ] Per-instance mods, configs, saves and settings isolation
-- [ ] Download queue, retries, resume and integrity verification
-- [ ] Game process supervision and diagnostics
+## Этап 1 — Основные функции лаунчера
+- [ ] Модель игрового экземпляра и правила его жизненного цикла.
+- [ ] Поиск и управление версиями Java.
+- [ ] Метаданные версий Minecraft и загрузчиков.
+- [ ] Общие неизменяемые assets/libraries с безопасным учётом ссылок.
+- [ ] Изоляция модов, конфигураций, миров и настроек каждого экземпляра.
+- [ ] Очередь загрузок, повторы, возобновление и проверка целостности.
+- [ ] Управление процессом игры и диагностика.
 
-## Phase 2 — Identity and security
-- [ ] Microsoft OAuth Authorization Code + PKCE
-- [ ] Xbox Live / Minecraft Services token exchange and refresh lifecycle
-- [ ] RASKOL ID authentication and account linking
-- [ ] Device/session management and revocation
-- [ ] Local secret-store adapter and threat-model tests
-- [ ] RBAC + ABAC policy enforcement and audit events
+## Этап 2 — Идентификация и безопасность
+- [ ] Microsoft OAuth Authorization Code + PKCE.
+- [ ] Обмен и обновление токенов Xbox Live / Minecraft Services.
+- [ ] RASKOL ID и привязка аккаунтов.
+- [ ] Управление устройствами/сессиями и отзыв доступа.
+- [ ] Адаптер защищённого хранилища секретов и тесты угроз.
+- [ ] Проверка прав RBAC + ABAC и аудит действий.
 
-## Phase 3 — Platform API and catalog
-- [ ] PostgreSQL schema, migrations and module ownership boundaries
-- [ ] Redis cache/rate-limit policies and failure behavior
-- [ ] API compatibility policy and OpenAPI publication
-- [ ] SignalR event contracts, authorization and recovery
-- [ ] Catalog, modpack publishing and moderation workflows
+## Этап 3 — Серверный API и каталог
+- [ ] Схема PostgreSQL, миграции и границы владения данными модулей.
+- [ ] Политики Redis для кэша и ограничения запросов.
+- [ ] Политика совместимости клиента и публикация OpenAPI.
+- [ ] Контракты событий SignalR, авторизация и восстановление состояния.
+- [ ] Каталог, публикация сборок и модерация.
 
-## Phase 4 — Verified updates and ecosystem
-- [ ] Signed metadata and key rotation/revocation
-- [ ] CDN/mirror fallback with authenticated hashes
-- [ ] Transactional updates and rollback
-- [ ] Import/export and backup
-- [ ] External provider adapters subject to API terms and licensing
-- [ ] Bootstrapper and launcher self-update
+## Этап 4 — Проверяемые обновления и экосистема
+- [ ] Подписанные метаданные, ротация и отзыв ключей.
+- [ ] CDN/зеркала с проверкой доверенных хешей.
+- [ ] Транзакционное обновление и откат.
+- [ ] Импорт, экспорт и резервное копирование.
+- [ ] Адаптеры внешних поставщиков с учётом API и лицензий.
+- [ ] Bootstrapper и самостоятельное обновление лаунчера.
 
-## Release gate
-No public release until clean CI, security review, authentication/authorization tests, signed-manifest verification, update/rollback tests, user-data preservation tests, Windows runtime QA and provider/license review pass.
+## Условия публичного выпуска
+Публичный выпуск запрещён, пока не пройдены CI, аудит безопасности, тесты авторизации и прав, проверка подписанных манифестов, тесты обновления/отката и сохранности пользовательских данных, проверка на Windows, а также проверка лицензий и условий поставщиков.
