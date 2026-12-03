@@ -1,55 +1,34 @@
 # RASKOL Launcher — Architecture Baseline
 
-**Status:** Initial implementation baseline  
+**Status:** Approved baseline; see the master architecture for the complete target design.  
 **Last updated:** 2026-12-03
 
-## Product scope
+This document is the concise architecture entry point. The detailed source of truth is split into:
+- [Master Architecture](MASTER-ARCHITECTURE.md)
+- [Architecture Decision Register](ARCHITECTURE-DECISIONS.md)
+- [System Modules and Ownership](SYSTEM-MODULES.md)
+- [API and Realtime Design](API-DESIGN.md)
+- [Database and Persistence Design](DATABASE-DESIGN.md)
+- [Identity and Authentication](IDENTITY-AUTH.md)
+- [Game Manager](GAME-MANAGER.md)
+- [Download and Update Delivery](UPDATE-DELIVERY.md)
+- [Testing and CI/CD](TESTING-CI-CD.md)
+- [AI Working Guide](AI-WORKING-GUIDE.md)
+- [Current Project State](PROJECT-STATE.md)
+- [Implementation Roadmap](ROADMAP.md)
 
-RASKOL Launcher is a Windows-first Minecraft launcher and an entry point to the RASKOL ecosystem. It supports official Microsoft/Minecraft authentication and RASKOL identity, multiple game loaders, isolated instances, curated and user-published modpacks, and verified artifact delivery.
-
-## Technology decisions
-
+## Approved technology decisions
 | Area | Decision |
 |---|---|
 | Windows client | C# / .NET 10 LTS |
-| Desktop UI | WPF + MVVM; WebView2 only for selected presentation surfaces |
+| Desktop UI | WPF + MVVM; WebView2 for selected presentation surfaces |
 | Backend | ASP.NET Core / .NET 10 LTS |
 | API | URL-versioned REST + SignalR |
-| API contracts | OpenAPI + JSON Schema + explicit event/module contracts |
-| Server persistence | PostgreSQL is the source of truth |
-| Ephemeral/cache | Redis; never the sole copy of critical data |
+| Contracts | OpenAPI + JSON Schema + explicit protocol contracts |
+| Server persistence | PostgreSQL authoritative; Redis cache/ephemeral only |
 | Client persistence | SQLite |
-| Secret storage | Windows Credential Manager / DPAPI; SQLite stores references/metadata only |
+| Secret storage | Windows Credential Manager / DPAPI; SQLite stores references only |
 | Architecture | Modular monolith with enforceable module boundaries |
 
-## Initial solution boundaries
-
-- **Contracts:** transport DTOs and stable public contract types.
-- **Domain:** business rules; no infrastructure or framework dependencies.
-- **Application:** use cases and orchestration; depends on domain abstractions.
-- **Infrastructure:** PostgreSQL, Redis and external-system adapters.
-- **API:** HTTP endpoints, OpenAPI and real-time transport.
-- **Client.Core:** launcher orchestration and client-side application abstractions.
-- **Client.Data:** local SQLite persistence.
-- **Client.UI:** WPF presentation and MVVM composition.
-
-## Dependency rules
-
-1. Domain must not reference Application, Infrastructure, API or UI.
-2. Application may reference Domain and Contracts, but not concrete infrastructure.
-3. Infrastructure implements application/domain abstractions.
-4. API is a composition root; it must not become the home of business rules.
-5. UI must call application-facing client services, never access secret stores or game files directly from view code.
-6. Cross-module access must use explicit contracts. No direct reads/writes into another module's tables.
-
-## API compatibility
-
-Public routes are versioned in the URL (for example, `/api/v1`). Client compatibility is a separate policy and must not be inferred from the API route version. Breaking contract changes require a new API version or a documented migration window.
-
-## Data ownership
-
-PostgreSQL owns durable server-side state and transactional invariants. Redis is disposable and rebuildable. SQLite owns local launcher state, not server identity or authoritative account permissions.
-
-## Delivery model
-
-The launcher updater and game-instance updater must use staging, integrity verification and atomic activation where supported. Failed updates must restore the previous known-good state without overwriting user saves or user-managed configuration.
+## Implementation status
+The initial repository scaffold is a starting point, not a production-ready launcher. Read PROJECT-STATE.md for the verified branch/PR/CI status. Never infer implementation from this target architecture.
