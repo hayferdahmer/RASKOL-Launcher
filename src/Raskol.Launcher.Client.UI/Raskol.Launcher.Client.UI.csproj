@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Raskol.Launcher.Client.Core/Raskol.Launcher.Client.Core.csproj" />
+    <ProjectReference Include="../Raskol.Launcher.Client.Data/Raskol.Launcher.Client.Data.csproj" />
+  </ItemGroup>
+</Project>
