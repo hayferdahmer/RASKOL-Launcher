@@ -10,7 +10,7 @@ Before every repository task, read:
 3. MASTER-ARCHITECTURE.md.
 4. ARCHITECTURE-DECISIONS.md.
 5. The task-specific module documents.
-6. IMPLEMENTATION-ROADMAP.md and current PR/CI state.
+6. ROADMAP.md and current PR/CI state.
 
 Repository documentation and current GitHub state take precedence over model memory and assumptions. If documents conflict, stop and resolve the conflict; do not choose whichever is convenient.
 
@@ -33,8 +33,8 @@ During work:
 
 After work:
 - inspect the complete diff;
-- verify CI on the latest head SHA;
-- update PROJECT-STATE.md, roadmap checkboxes and module docs;
+- verify CI on the latest PR head SHA;
+- update PROJECT-STATE.md, ROADMAP.md and module docs;
 - summarize changed files, test evidence, known gaps and next task;
 - do not merge unless explicitly authorized.
 
