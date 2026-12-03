@@ -1,37 +1,40 @@
 # RASKOL Launcher
 
-A Windows-first Minecraft launcher and platform for the RASKOL ecosystem.
+Полнофункциональный лаунчер Minecraft для Windows и точка входа в экосистему RASKOL.
 
-## Project status
+## Состояние проекта
 
-**Phase:** Initial implementation foundation  
-**Client:** C# / .NET 10 LTS, WPF + MVVM, selectively hosted WebView2  
-**Backend:** ASP.NET Core / .NET 10 LTS  
-**API:** Versioned REST + SignalR  
-**Server data:** PostgreSQL (source of truth) + Redis (cache and ephemeral coordination)  
-**Client data:** SQLite; secrets remain in Windows Credential Manager / DPAPI
+- Этап: начальная техническая основа; разработка продолжается.
+- Клиент: C# / .NET 10 LTS, WPF + MVVM; WebView2 используется только для отдельных экранов.
+- Серверная часть: ASP.NET Core / .NET 10 LTS.
+- API: REST с версией в адресе и SignalR для обмена событиями в реальном времени.
+- Серверные данные: PostgreSQL — основное хранилище; Redis — кэш и временные данные.
+- Данные клиента: SQLite; секреты хранятся в Windows Credential Manager / DPAPI.
 
-The repository is under active development. The initial scaffold and architecture documents are not a production-ready release. See docs/PROJECT-STATE.md for verified implementation, PR and CI status.
+Текущая версия репозитория — начальная основа, а не готовый к выпуску продукт. Реализованные функции, незавершённые задачи и результаты проверок указаны в [состоянии проекта](docs/PROJECT-STATE.md).
 
-## Documentation — start here
+## Документация — начни отсюда
 
-1. [AI Working Guide](docs/AI-WORKING-GUIDE.md) — mandatory workflow and context recovery rules.
-2. [Current Project State](docs/PROJECT-STATE.md) — implemented, unimplemented, blocked and next.
-3. [Master Architecture](docs/MASTER-ARCHITECTURE.md) — system architecture and boundaries.
-4. [Architecture Decisions](docs/ARCHITECTURE-DECISIONS.md) — approved decisions and change policy.
-5. [Implementation Roadmap](docs/ROADMAP.md) — phased implementation and release gates.
+1. [Руководство для ИИ](docs/AI-WORKING-GUIDE.md) — обязательный порядок работы и восстановления контекста.
+2. [Текущее состояние проекта](docs/PROJECT-STATE.md) — что готово, что не готово и что делать дальше.
+3. [Полная архитектура](docs/MASTER-ARCHITECTURE.md) — устройство системы и границы модулей.
+4. [Реестр архитектурных решений](docs/ARCHITECTURE-DECISIONS.md) — утверждённые решения и правила их изменения.
+5. [План разработки](docs/ROADMAP.md) — этапы реализации и условия выпуска.
 
-### Technical specifications
-- [System Modules](docs/SYSTEM-MODULES.md)
-- [API and Realtime Design](docs/API-DESIGN.md)
-- [Database Design](docs/DATABASE-DESIGN.md)
-- [Identity and Authentication](docs/IDENTITY-AUTH.md)
-- [Game Manager](docs/GAME-MANAGER.md)
-- [Download and Update Delivery](docs/UPDATE-DELIVERY.md)
-- [Security Baseline](docs/SECURITY.md)
-- [Contracts](docs/CONTRACTS.md)
-- [Testing and CI/CD](docs/TESTING-CI-CD.md)
+## Техническая документация
 
-## Repository workflow
+- [Системные модули](docs/SYSTEM-MODULES.md)
+- [API и обмен событиями](docs/API-DESIGN.md)
+- [Базы данных и хранение](docs/DATABASE-DESIGN.md)
+- [Идентификация и авторизация](docs/IDENTITY-AUTH.md)
+- [Управление Minecraft-экземплярами](docs/GAME-MANAGER.md)
+- [Загрузка и обновления](docs/UPDATE-DELIVERY.md)
+- [Безопасность](docs/SECURITY.md)
+- [Контракты API и модулей](docs/CONTRACTS.md)
+- [Тестирование и CI/CD](docs/TESTING-CI-CD.md)
 
-Implementation is developed on feature branches and integrated through pull requests. The main branch is the stable integration baseline. Do not merge a PR until its review and required CI gates are complete and the product owner approves integration.
+## Правила работы с репозиторием
+
+Разработка ведётся в отдельных ветках, изменения проходят через Pull Request. Ветка main — основная интеграционная версия. Нельзя объединять изменения без проверки обязательных CI-процедур и явного разрешения владельца проекта.
+
+Имена классов, методов, API, библиотек и другие программные идентификаторы сохраняются на английском, чтобы не нарушать совместимость с кодом и инструментами.
