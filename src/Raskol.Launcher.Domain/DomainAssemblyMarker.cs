@@ -1,3 +1,5 @@
 namespace Raskol.Launcher.Domain;
 
-public sealed class DomainAssemblyMarker;
+public sealed class DomainAssemblyMarker
+{
+}
